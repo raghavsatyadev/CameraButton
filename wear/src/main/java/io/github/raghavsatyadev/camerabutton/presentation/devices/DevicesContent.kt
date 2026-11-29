@@ -39,7 +39,7 @@ internal fun DevicesContent(
   state: RemoteState,
   hosts: List<Host>,
   pairing: Boolean,
-  listState: TransformingLazyColumnState,
+  listState: TransformingLazyColumnState = rememberTransformingLazyColumnState(),
   onHost: (Host) -> Unit,
   onUnpair: (Host) -> Unit,
   onDisconnect: () -> Unit,
@@ -178,6 +178,23 @@ private fun DevicesPreview() {
     DevicesContent(
       state = RemoteState.Connected(phone),
       hosts = listOf(phone, Host("Galaxy S25 Ultra", "66:77:88:99:AA:BB", isPhone = true)),
+      pairing = false,
+      listState = rememberTransformingLazyColumnState(),
+      onHost = {},
+      onUnpair = {},
+      onDisconnect = {},
+      onPair = {},
+    )
+  }
+}
+
+@WearPreviewDevices
+@Composable
+private fun DevicesEmptyPreview() {
+  CameraButtonTheme {
+    DevicesContent(
+      state = RemoteState.Ready,
+      hosts = emptyList(),
       pairing = false,
       listState = rememberTransformingLazyColumnState(),
       onHost = {},

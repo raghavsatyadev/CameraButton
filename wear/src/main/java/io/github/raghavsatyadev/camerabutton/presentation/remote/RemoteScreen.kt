@@ -81,7 +81,7 @@ fun RemoteScreen(viewModel: RemoteViewModel, onDevices: () -> Unit, onSettings: 
 
 /** Phone chip on top, the shutter in the middle, timer and settings along the bottom curve. */
 @Composable
-private fun RemoteContent(
+internal fun RemoteContent(
   state: RemoteState,
   countdown: Countdown?,
   timerSeconds: Int,
@@ -191,6 +191,23 @@ private fun RemoteCountdownPreview() {
       state = RemoteState.Connected(previewHost),
       countdown = Countdown(left = 2, total = 5),
       timerSeconds = 5,
+      pulse = remember { Animatable(1f) },
+      onShoot = {},
+      onTimer = {},
+      onDevices = {},
+      onSettings = {},
+    )
+  }
+}
+
+@WearPreviewDevices
+@Composable
+private fun RemoteConnectingPreview() {
+  CameraButtonTheme {
+    RemoteContent(
+      state = RemoteState.Connecting(previewHost),
+      countdown = null,
+      timerSeconds = 0,
       pulse = remember { Animatable(1f) },
       onShoot = {},
       onTimer = {},

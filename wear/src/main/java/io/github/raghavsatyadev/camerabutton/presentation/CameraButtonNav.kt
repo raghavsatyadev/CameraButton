@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.camerabutton.presentation
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,11 +19,14 @@ import androidx.wear.compose.material3.ConfirmationDialogDefaults
 import androidx.wear.compose.material3.FailureConfirmationDialog
 import androidx.wear.compose.material3.confirmationDialogCurvedText
 import androidx.wear.compose.navigation3.rememberSwipeDismissableSceneStrategy
+import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
+import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
 import io.github.raghavsatyadev.camerabutton.presentation.devices.DevicesScreen
 import io.github.raghavsatyadev.camerabutton.presentation.remote.RemoteScreen
 import io.github.raghavsatyadev.camerabutton.presentation.settings.SettingsScreen
 import io.github.raghavsatyadev.camerabutton.presentation.status.StatusScreen
+import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
 
 private sealed interface Route {
   data object Remote : Route
@@ -78,12 +82,25 @@ fun CameraButtonNav(viewModel: RemoteViewModel) {
         )
     }
 
-    val style = ConfirmationDialogDefaults.curvedTextStyle
-    val text = error?.let { stringResource(it) }.orEmpty()
-    FailureConfirmationDialog(
-      visible = error != null,
-      onDismissRequest = { error = null },
-      curvedText = { confirmationDialogCurvedText(text, style) },
-    )
+    ErrorConfirmationDialog(errorRes = error, onDismiss = { error = null })
+  }
+}
+
+@Composable
+internal fun ErrorConfirmationDialog(@StringRes errorRes: Int?, onDismiss: () -> Unit) {
+  val style = ConfirmationDialogDefaults.curvedTextStyle
+  val text = errorRes?.let { stringResource(it) }.orEmpty()
+  FailureConfirmationDialog(
+    visible = errorRes != null,
+    onDismissRequest = onDismiss,
+    curvedText = { confirmationDialogCurvedText(text, style) },
+  )
+}
+
+@WearPreviewDevices
+@Composable
+private fun ErrorConfirmationDialogPreview() {
+  CameraButtonTheme {
+    ErrorConfirmationDialog(errorRes = R.string.error_connect, onDismiss = {})
   }
 }

@@ -115,7 +115,7 @@ private fun Context.openAppSettings() {
 }
 
 @Composable
-private fun StatusContent(state: RemoteState, onAction: () -> Unit) {
+internal fun StatusContent(state: RemoteState, onAction: () -> Unit) {
   val copy = state.statusCopy()
   val listState = rememberTransformingLazyColumnState()
   val spec = rememberTransformationSpec()
@@ -163,6 +163,18 @@ private fun StatusContent(state: RemoteState, onAction: () -> Unit) {
 @Composable
 private fun PermissionPreview() {
   CameraButtonTheme { StatusContent(state = RemoteState.NeedsPermission, onAction = {}) }
+}
+
+@WearPreviewDevices
+@Composable
+private fun BluetoothOffPreview() {
+  CameraButtonTheme { StatusContent(state = RemoteState.BluetoothOff, onAction = {}) }
+}
+
+@WearPreviewDevices
+@Composable
+private fun BusyPreview() {
+  CameraButtonTheme { StatusContent(state = RemoteState.Busy, onAction = {}) }
 }
 
 @WearPreviewDevices

@@ -42,7 +42,7 @@ fun SettingsScreen(viewModel: RemoteViewModel) {
 }
 
 @Composable
-private fun SettingsContent(
+internal fun SettingsContent(
   settings: Settings,
   onShutterKey: (ShutterKey) -> Unit,
   onTimer: (Int) -> Unit,
