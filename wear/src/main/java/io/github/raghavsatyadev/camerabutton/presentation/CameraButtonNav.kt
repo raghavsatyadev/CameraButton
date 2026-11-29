@@ -36,7 +36,9 @@ private sealed interface Route {
   data object Settings : Route
 }
 
-/** The app's single AppScaffold: a blocking status screen, or the remote and its two sub-screens. */
+/**
+ * The app's single AppScaffold: a blocking status screen, or the remote and its two sub-screens.
+ */
 @Composable
 fun CameraButtonNav(viewModel: RemoteViewModel) {
   val state by viewModel.state.collectAsStateWithLifecycle()
@@ -60,7 +62,7 @@ fun CameraButtonNav(viewModel: RemoteViewModel) {
       else ->
         NavDisplay(
           backStack = backStack,
-          onBack = { backStack.removeLastOrNull() },
+          onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
           entryDecorators =
             listOf(
               rememberSaveableStateHolderNavEntryDecorator(),
