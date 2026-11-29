@@ -21,6 +21,8 @@ secret.properties
 # Agent scratch output (preview renders, traces)
 tmp/
 # >>> agent-workflow project kit (scripts/link-project.sh) >>>
+/.agents/rules/android-cli-skills.md
+/.agents/rules/android-ui-automation.md
 /.agents/rules/artemis-mobile-testing.md
 /.agents/rules/branch-pr-policy.md
 /.agents/rules/build-and-format.md
@@ -31,6 +33,7 @@ tmp/
 /.agents/skills/fix-issue
 /.agents/skills/material3-expressive
 /.agents/skills/project-onboarding-setup
+/.agents/skills/wear-compose-m3
 /.agents/skills/workspace-cleanup
 /.claude/skills/android-device-test
 /.claude/skills/cmp-best-practices
@@ -38,6 +41,7 @@ tmp/
 /.claude/skills/fix-issue
 /.claude/skills/material3-expressive
 /.claude/skills/project-onboarding-setup
+/.claude/skills/wear-compose-m3
 /.claude/skills/workspace-cleanup
 /tmp/agents-replaced/
 # <<< agent-workflow project kit <<<
