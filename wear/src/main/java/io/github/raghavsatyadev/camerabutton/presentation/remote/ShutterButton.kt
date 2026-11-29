@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -31,8 +32,10 @@ import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
+import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.presentation.Countdown
+import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
 
 /**
  * The big round shutter. Its corners morph while pressed (expressive animated shapes), a ring
@@ -90,5 +93,28 @@ fun ShutterButton(
         }
       }
     }
+  }
+}
+
+// Render with: android studio render-compose-preview <this file> ShutterButtonIdlePreview
+
+@WearPreviewDevices
+@Composable
+private fun ShutterButtonIdlePreview() {
+  CameraButtonTheme {
+    ShutterButton(enabled = true, countdown = null, pulse = remember { Animatable(0f) }, onClick = {})
+  }
+}
+
+@WearPreviewDevices
+@Composable
+private fun ShutterButtonCountdownPreview() {
+  CameraButtonTheme {
+    ShutterButton(
+      enabled = true,
+      countdown = Countdown(left = 2, total = 3),
+      pulse = remember { Animatable(0f) },
+      onClick = {},
+    )
   }
 }

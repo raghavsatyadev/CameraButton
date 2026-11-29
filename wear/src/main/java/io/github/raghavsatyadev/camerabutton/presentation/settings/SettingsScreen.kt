@@ -119,6 +119,20 @@ internal fun SettingsContent(
   }
 }
 
+@WearPreviewDevices
+@WearPreviewFontScales
+@Composable
+private fun SettingsPreview() {
+  CameraButtonTheme {
+    SettingsContent(
+      settings = Settings(shutterKey = ShutterKey.VOLUME_UP, timerSeconds = 3, keepScreenOn = true),
+      onShutterKey = {},
+      onTimer = {},
+      onKeepScreenOn = {},
+    )
+  }
+}
+
 @Composable
 private fun TransformingLazyColumnItemScope.Header(text: String, spec: TransformationSpec) {
   ListHeader(
@@ -131,19 +145,5 @@ private fun TransformingLazyColumnItemScope.Header(text: String, spec: Transform
     transformation = SurfaceTransformation(spec),
   ) {
     Text(text)
-  }
-}
-
-@WearPreviewDevices
-@WearPreviewFontScales
-@Composable
-private fun SettingsPreview() {
-  CameraButtonTheme {
-    SettingsContent(
-      settings = Settings(shutterKey = ShutterKey.VOLUME_UP, timerSeconds = 3, keepScreenOn = true),
-      onShutterKey = {},
-      onTimer = {},
-      onKeepScreenOn = {},
-    )
   }
 }

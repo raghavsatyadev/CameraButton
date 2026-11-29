@@ -120,55 +120,6 @@ internal fun DevicesContent(
   }
 }
 
-@Composable
-private fun TransformingLazyColumnItemScope.OutlinedAction(
-  label: String,
-  spec: TransformationSpec,
-  onClick: () -> Unit,
-) {
-  Button(
-    onClick = onClick,
-    modifier =
-      Modifier.minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
-        .fillMaxWidth()
-        .transformedHeight(this, spec),
-    transformation = SurfaceTransformation(spec),
-    colors = ButtonDefaults.outlinedButtonColors(),
-    border = ButtonDefaults.outlinedButtonBorder(enabled = true),
-    label = { Text(label) },
-  )
-}
-
-@Composable
-private fun TransformingLazyColumnItemScope.Hint(
-  text: String,
-  spec: TransformationSpec,
-  highlight: Boolean = false,
-) {
-  Text(
-    text = text,
-    style = MaterialTheme.typography.bodySmall,
-    color =
-      if (highlight) MaterialTheme.colorScheme.onSurface
-      else MaterialTheme.colorScheme.onSurfaceVariant,
-    textAlign = TextAlign.Center,
-    modifier =
-      Modifier.fillMaxWidth()
-        .padding(horizontal = 8.dp, vertical = 4.dp)
-        .transformedHeight(this, spec),
-  )
-}
-
-@Composable
-private fun hostStatus(state: RemoteState, host: Host): String =
-  when {
-    state is RemoteState.Connected && state.host.address == host.address ->
-      stringResource(R.string.host_connected)
-    state is RemoteState.Connecting && state.host.address == host.address ->
-      stringResource(R.string.host_connecting)
-    else -> stringResource(R.string.host_paired)
-  }
-
 @WearPreviewDevices
 @WearPreviewFontScales
 @Composable
@@ -221,3 +172,52 @@ private fun DevicesPairingPreview() {
     )
   }
 }
+
+@Composable
+private fun TransformingLazyColumnItemScope.OutlinedAction(
+  label: String,
+  spec: TransformationSpec,
+  onClick: () -> Unit,
+) {
+  Button(
+    onClick = onClick,
+    modifier =
+      Modifier.minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+        .fillMaxWidth()
+        .transformedHeight(this, spec),
+    transformation = SurfaceTransformation(spec),
+    colors = ButtonDefaults.outlinedButtonColors(),
+    border = ButtonDefaults.outlinedButtonBorder(enabled = true),
+    label = { Text(label) },
+  )
+}
+
+@Composable
+private fun TransformingLazyColumnItemScope.Hint(
+  text: String,
+  spec: TransformationSpec,
+  highlight: Boolean = false,
+) {
+  Text(
+    text = text,
+    style = MaterialTheme.typography.bodySmall,
+    color =
+      if (highlight) MaterialTheme.colorScheme.onSurface
+      else MaterialTheme.colorScheme.onSurfaceVariant,
+    textAlign = TextAlign.Center,
+    modifier =
+      Modifier.fillMaxWidth()
+        .padding(horizontal = 8.dp, vertical = 4.dp)
+        .transformedHeight(this, spec),
+  )
+}
+
+@Composable
+private fun hostStatus(state: RemoteState, host: Host): String =
+  when {
+    state is RemoteState.Connected && state.host.address == host.address ->
+      stringResource(R.string.host_connected)
+    state is RemoteState.Connecting && state.host.address == host.address ->
+      stringResource(R.string.host_connecting)
+    else -> stringResource(R.string.host_paired)
+  }

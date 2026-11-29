@@ -136,33 +136,6 @@ internal fun RemoteContent(
   }
 }
 
-@Composable
-private fun StatusChip(state: RemoteState, onClick: () -> Unit, modifier: Modifier = Modifier) {
-  val connected = state is RemoteState.Connected
-  val label =
-    when (state) {
-      is RemoteState.Connected -> state.host.name
-      is RemoteState.Connecting -> stringResource(R.string.status_connecting, state.host.name)
-      RemoteState.Starting -> stringResource(R.string.status_starting)
-      else -> stringResource(R.string.status_choose_phone)
-    }
-  CompactButton(
-    onClick = onClick,
-    modifier = modifier,
-    colors =
-      if (connected) ButtonDefaults.filledTonalButtonColors()
-      else ButtonDefaults.outlinedButtonColors(),
-    border = if (connected) null else ButtonDefaults.outlinedButtonBorder(enabled = true),
-    icon = {
-      Icon(
-        painter = painterResource(if (connected) R.drawable.ic_phone else R.drawable.ic_bluetooth),
-        contentDescription = null,
-      )
-    },
-    label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-  )
-}
-
 private val previewHost = Host("Mi 11X Pro", "00:11:22:33:44:55", isPhone = true)
 
 @WearPreviewDevices
@@ -232,4 +205,31 @@ private fun RemoteReadyPreview() {
       onSettings = {},
     )
   }
+}
+
+@Composable
+private fun StatusChip(state: RemoteState, onClick: () -> Unit, modifier: Modifier = Modifier) {
+  val connected = state is RemoteState.Connected
+  val label =
+    when (state) {
+      is RemoteState.Connected -> state.host.name
+      is RemoteState.Connecting -> stringResource(R.string.status_connecting, state.host.name)
+      RemoteState.Starting -> stringResource(R.string.status_starting)
+      else -> stringResource(R.string.status_choose_phone)
+    }
+  CompactButton(
+    onClick = onClick,
+    modifier = modifier,
+    colors =
+      if (connected) ButtonDefaults.filledTonalButtonColors()
+      else ButtonDefaults.outlinedButtonColors(),
+    border = if (connected) null else ButtonDefaults.outlinedButtonBorder(enabled = true),
+    icon = {
+      Icon(
+        painter = painterResource(if (connected) R.drawable.ic_phone else R.drawable.ic_bluetooth),
+        contentDescription = null,
+      )
+    },
+    label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+  )
 }
