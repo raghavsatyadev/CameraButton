@@ -15,11 +15,22 @@ android {
   compileSdk { version = release(37) { minorApiLevel = 2 } }
 
   defaultConfig {
-    applicationId = "io.github.raghavsatyadev.camerabutton"
     minSdk = 30
     targetSdk = 37
     versionCode = 4
     versionName = "2.0.2"
+  }
+
+  flavorDimensions += "isPlayStoreVersion"
+  productFlavors {
+    create("Prod") {
+      dimension = "isPlayStoreVersion"
+      applicationId = "io.github.raghavsatyadev.camerabutton"
+    }
+    create("Dev") {
+      dimension = "isPlayStoreVersion"
+      applicationId = "io.github.raghavsatyadev.camerabutton.debug"
+    }
   }
 
   signingConfigs {
@@ -44,6 +55,17 @@ android {
     targetCompatibility = JavaVersion.VERSION_21
   }
   buildFeatures { compose = true }
+}
+
+androidComponents {
+  beforeVariants { variant ->
+    if (
+      (variant.flavorName == "Dev" && variant.buildType != "debug") ||
+        (variant.flavorName == "Prod" && variant.buildType == "debug")
+    ) {
+      variant.enable = false
+    }
+  }
 }
 
 kotlin { jvmToolchain(21) }
