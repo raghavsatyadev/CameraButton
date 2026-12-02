@@ -36,6 +36,8 @@ Your watch pairs as a standard Bluetooth remote and triggers your phone's own ca
 > [!NOTE]
 > If your phone connects and disconnects right away, forget the pairing on both devices and pair again while CameraButton is open.
 
+**Set up by an AI agent:** every setting lives in one JSON file that an agent can read or push over adb. See **[Settings for AI agents](docs/agent-settings.md)** and the [settings schema](docs/settings.schema.json).
+
 ---
 
 ## Support

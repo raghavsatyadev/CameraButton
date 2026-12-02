@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/raghavsatyadev/CameraButton/master/docs/settings.schema.json",
+  "title": "CameraButton settings",
+  "description": "Every CameraButton user setting. On import every field is optional: a field left out keeps its current value. Unknown keys are reported in settings-import.result.json and otherwise ignored.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "app": { "const": "camerabutton" },
+    "shutterKey": {
+      "enum": ["VOLUME_UP", "VOLUME_DOWN", "ENTER", "SPACE"],
+      "description": "Key the watch presses on the phone to take a photo. Default VOLUME_UP."
+    },
+    "timerSeconds": { "enum": [0, 3, 5, 10], "description": "Self-timer before the shutter. Default 0." },
+    "keepScreenOn": { "type": "boolean", "description": "Keep the watch screen on while the remote is open. Default true." },
+    "lastHostAddress": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}$",
+      "description": "Bluetooth address of the phone to reconnect to; null forgets it."
+    }
+  }
+}
