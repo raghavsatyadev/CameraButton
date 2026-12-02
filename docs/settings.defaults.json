@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/raghavsatyadev/CameraButton/master/docs/settings.schema.json",
+  "schemaVersion": 1,
+  "app": "camerabutton",
+  "shutterKey": "VOLUME_UP",
+  "timerSeconds": 0,
+  "keepScreenOn": true,
+  "lastHostAddress": null
+}

@@ -5,17 +5,45 @@
   "description": "Every CameraButton user setting. On import every field is optional: a field left out keeps its current value. Unknown keys are reported in settings-import.result.json and otherwise ignored.",
   "type": "object",
   "properties": {
-    "$schema": { "type": "string" },
-    "schemaVersion": { "const": 1 },
-    "app": { "const": "camerabutton" },
+    "$schema": {
+      "description": "Optional link to this schema; the app ignores it.",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "description": "Format version of this file; 1.",
+      "const": 1
+    },
+    "app": {
+      "description": "Which app the file is for; must be \"camerabutton\" when present.",
+      "const": "camerabutton"
+    },
     "shutterKey": {
-      "enum": ["VOLUME_UP", "VOLUME_DOWN", "ENTER", "SPACE"],
+      "enum": [
+        "VOLUME_UP",
+        "VOLUME_DOWN",
+        "ENTER",
+        "SPACE"
+      ],
       "description": "Key the watch presses on the phone to take a photo. Default VOLUME_UP."
     },
-    "timerSeconds": { "enum": [0, 3, 5, 10], "description": "Self-timer before the shutter. Default 0." },
-    "keepScreenOn": { "type": "boolean", "description": "Keep the watch screen on while the remote is open. Default true." },
+    "timerSeconds": {
+      "enum": [
+        0,
+        3,
+        5,
+        10
+      ],
+      "description": "Self-timer before the shutter. Default 0."
+    },
+    "keepScreenOn": {
+      "type": "boolean",
+      "description": "Keep the watch screen on while the remote is open. Default true."
+    },
     "lastHostAddress": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "pattern": "^[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}$",
       "description": "Bluetooth address of the phone to reconnect to; null forgets it."
     }
