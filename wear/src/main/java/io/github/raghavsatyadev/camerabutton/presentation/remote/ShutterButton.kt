@@ -70,6 +70,11 @@ fun ShutterButton(
       onClick = onClick,
       enabled = enabled,
       shapes = IconButtonDefaults.animatedShapes(),
+      colors =
+        IconButtonDefaults.filledIconButtonColors(
+          containerColor = MaterialTheme.colorScheme.primary,
+          contentColor = MaterialTheme.colorScheme.onPrimary,
+        ),
       modifier =
         Modifier.fillMaxSize().padding(10.dp).graphicsLayer {
           scaleX = pulse.value
@@ -83,7 +88,10 @@ fun ShutterButton(
         label = "shutterContent",
       ) { left ->
         if (left != null) {
-          Text(text = left.toString(), style = MaterialTheme.typography.displayLarge)
+          Text(
+            text = left.toString(),
+            style = MaterialTheme.typography.numeralLarge.copy(fontFeatureSettings = "tnum"),
+          )
         } else {
           Icon(
             painter = painterResource(R.drawable.ic_shutter),

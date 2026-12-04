@@ -3,36 +3,198 @@ package io.github.raghavsatyadev.camerabutton.presentation.theme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
 import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.MotionScheme
+import androidx.wear.compose.material3.Typography
 import androidx.wear.compose.material3.dynamicColorScheme
+import io.github.raghavsatyadev.camerabutton.R
+
+private const val TabularNumerals = "tnum"
+private const val OledOpticalGrade = -25
+private const val WatchExpressiveRond = 80f
+private const val WatchBodyRond = 30f
+
+@OptIn(ExperimentalTextApi::class)
+private fun wearGoogleSansFlex(
+  opsz: Float,
+  rond: Float,
+  wdth: Float = 100f,
+): FontFamily {
+  val weights =
+    listOf(
+      FontWeight.Normal,
+      FontWeight.Medium,
+      FontWeight.SemiBold,
+      FontWeight.Bold,
+    )
+  return FontFamily(
+    weights.map { weight ->
+      Font(
+        resId = R.font.gflex_variable,
+        weight = weight,
+        variationSettings =
+          FontVariation.Settings(
+            FontVariation.weight(weight.weight),
+            FontVariation.width(wdth),
+            FontVariation.grade(OledOpticalGrade),
+            FontVariation.Setting("opsz", opsz),
+            FontVariation.Setting("ROND", rond),
+          ),
+      )
+    }
+  )
+}
+
+private val WearHeroFamily = wearGoogleSansFlex(opsz = 72f, rond = WatchExpressiveRond, wdth = 96f)
+private val WearNumeralFamily = wearGoogleSansFlex(opsz = 56f, rond = WatchExpressiveRond, wdth = 96f)
+private val WearTitleLabelFamily = wearGoogleSansFlex(opsz = 24f, rond = WatchExpressiveRond, wdth = 100f)
+private val WearBodyFamily = wearGoogleSansFlex(opsz = 16f, rond = WatchBodyRond, wdth = 100f)
+
+private val BaseWearTypography = Typography(defaultFontFamily = WearBodyFamily)
+
+internal val CameraButtonTypography =
+  BaseWearTypography.copy(
+    arcLarge = BaseWearTypography.arcLarge.copy(fontFamily = WearTitleLabelFamily),
+    arcMedium = BaseWearTypography.arcMedium.copy(fontFamily = WearTitleLabelFamily),
+    arcSmall = BaseWearTypography.arcSmall.copy(fontFamily = WearTitleLabelFamily),
+    displayLarge =
+      BaseWearTypography.displayLarge.copy(
+        fontFamily = WearHeroFamily,
+        fontWeight = FontWeight.Bold,
+        fontFeatureSettings = TabularNumerals,
+      ),
+    displayMedium =
+      BaseWearTypography.displayMedium.copy(
+        fontFamily = WearHeroFamily,
+        fontWeight = FontWeight.Bold,
+        fontFeatureSettings = TabularNumerals,
+      ),
+    displaySmall =
+      BaseWearTypography.displaySmall.copy(
+        fontFamily = WearHeroFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontFeatureSettings = TabularNumerals,
+      ),
+    numeralExtraLarge =
+      BaseWearTypography.numeralExtraLarge.copy(
+        fontFamily = WearHeroFamily,
+        fontWeight = FontWeight.Bold,
+        fontFeatureSettings = TabularNumerals,
+      ),
+    numeralLarge =
+      BaseWearTypography.numeralLarge.copy(
+        fontFamily = WearHeroFamily,
+        fontWeight = FontWeight.Bold,
+        fontFeatureSettings = TabularNumerals,
+      ),
+    numeralMedium =
+      BaseWearTypography.numeralMedium.copy(
+        fontFamily = WearNumeralFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontFeatureSettings = TabularNumerals,
+      ),
+    numeralSmall =
+      BaseWearTypography.numeralSmall.copy(
+        fontFamily = WearNumeralFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontFeatureSettings = TabularNumerals,
+      ),
+    numeralExtraSmall =
+      BaseWearTypography.numeralExtraSmall.copy(
+        fontFamily = WearNumeralFamily,
+        fontWeight = FontWeight.Medium,
+        fontFeatureSettings = TabularNumerals,
+      ),
+    titleLarge =
+      BaseWearTypography.titleLarge.copy(
+        fontFamily = WearTitleLabelFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontFeatureSettings = TabularNumerals,
+      ),
+    titleMedium =
+      BaseWearTypography.titleMedium.copy(
+        fontFamily = WearTitleLabelFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontFeatureSettings = TabularNumerals,
+      ),
+    titleSmall =
+      BaseWearTypography.titleSmall.copy(
+        fontFamily = WearTitleLabelFamily,
+        fontWeight = FontWeight.Medium,
+        fontFeatureSettings = TabularNumerals,
+      ),
+    labelLarge =
+      BaseWearTypography.labelLarge.copy(
+        fontFamily = WearTitleLabelFamily,
+        fontWeight = FontWeight.Medium,
+        fontFeatureSettings = TabularNumerals,
+      ),
+    labelMedium =
+      BaseWearTypography.labelMedium.copy(
+        fontFamily = WearTitleLabelFamily,
+        fontWeight = FontWeight.Medium,
+        fontFeatureSettings = TabularNumerals,
+      ),
+    labelSmall =
+      BaseWearTypography.labelSmall.copy(
+        fontFamily = WearTitleLabelFamily,
+        fontWeight = FontWeight.Medium,
+        fontFeatureSettings = TabularNumerals,
+      ),
+    bodyLarge =
+      BaseWearTypography.bodyLarge.copy(
+        fontFamily = WearBodyFamily,
+        fontFeatureSettings = TabularNumerals,
+      ),
+    bodyMedium =
+      BaseWearTypography.bodyMedium.copy(
+        fontFamily = WearBodyFamily,
+        fontFeatureSettings = TabularNumerals,
+      ),
+    bodySmall =
+      BaseWearTypography.bodySmall.copy(
+        fontFamily = WearBodyFamily,
+        fontFeatureSettings = TabularNumerals,
+      ),
+    bodyExtraSmall =
+      BaseWearTypography.bodyExtraSmall.copy(
+        fontFamily = WearBodyFamily,
+        fontFeatureSettings = TabularNumerals,
+      ),
+  )
 
 /**
- * Brand scheme used when the watch offers no dynamic colours: shutter orange (#F57C00), generated
- * by MaterialKolor builder (Watch platform): https://materialkolor.com/t/AfV8AFMEABAMQ2FtZXJhQnV0dG9uVQ
+ * Signature shutter-orange (#F57C00) + warm espresso (#322315..#493829) palette on Wear OLED
+ * (#000000). Secondary containers stay in warm espresso so the center shutter unmistakably leads.
  */
 private val BrandColors =
   ColorScheme(
-    primary = Color(0xFFFFC198),
-    primaryDim = Color(0xFFE3935A),
-    primaryContainer = Color(0xFF713703),
-    onPrimary = Color(0xFF4A2100),
-    onPrimaryContainer = Color(0xFFFFD9C1),
-    secondary = Color(0xFFC7DFFF),
-    secondaryContainer = Color(0xFF314862),
-    onSecondary = Color(0xFF263D57),
-    onSecondaryContainer = Color(0xFFCDE2FF),
-    tertiary = Color(0xFFA6D2FF),
-    tertiaryContainer = Color(0xFF55A4E5),
-    onTertiary = Color(0xFF002C49),
-    onTertiaryContainer = Color(0xFF001221),
+    primary = Color(0xFFFF9838),
+    primaryDim = Color(0xFFF57C00),
+    primaryContainer = Color(0xFF7A3B00),
+    onPrimary = Color(0xFF3B1800),
+    onPrimaryContainer = Color(0xFFFFDCC2),
+    secondary = Color(0xFFEAC3A4),
+    secondaryContainer = Color(0xFF3E2D1E),
+    onSecondary = Color(0xFF3A220F),
+    onSecondaryContainer = Color(0xFFF7DEC8),
+    tertiary = Color(0xFFFFCC80),
+    tertiaryContainer = Color(0xFF5A3B12),
+    onTertiary = Color(0xFF3B2300),
+    onTertiaryContainer = Color(0xFFFFE4BC),
     surfaceContainerLow = Color(0xFF322315),
     surfaceContainer = Color(0xFF3D2D1F),
     surfaceContainerHigh = Color(0xFF493829),
     onSurface = Color(0xFFFEE3CD),
     onSurfaceVariant = Color(0xFFE3C9B4),
     outline = Color(0xFFB9A18E),
-    outlineVariant = Color(0xFF98826F),
+    outlineVariant = Color(0xFF8C7563),
     background = Color(0xFF000000),
     onBackground = Color(0xFFFFFFFF),
     error = Color(0xFFFFBFB0),
@@ -44,5 +206,10 @@ private val BrandColors =
 @Composable
 fun CameraButtonTheme(content: @Composable () -> Unit) {
   val colors = dynamicColorScheme(LocalContext.current) ?: BrandColors
-  MaterialTheme(colorScheme = colors, content = content)
+  MaterialTheme(
+    colorScheme = colors,
+    typography = CameraButtonTypography,
+    motionScheme = MotionScheme.expressive(),
+    content = content,
+  )
 }

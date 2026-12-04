@@ -87,8 +87,13 @@ internal fun SettingsContent(
           transformation = SurfaceTransformation(spec),
           label = {
             Text(
-              if (seconds == 0) stringResource(R.string.timer_off)
-              else stringResource(R.string.timer_seconds, seconds)
+              text =
+                if (seconds == 0) stringResource(R.string.timer_off)
+                else stringResource(R.string.timer_seconds, seconds),
+              style =
+                androidx.wear.compose.material3.MaterialTheme.typography.labelLarge.copy(
+                  fontFeatureSettings = "tnum"
+                ),
             )
           },
         )

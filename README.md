@@ -1,42 +1,54 @@
 <div align="center">
 
-# 📸 CameraButton
+# CameraButton
 
-**Turn your Wear OS watch into a Bluetooth camera shutter for your phone — with zero companion app installed on the phone.**
+**Use your Wear OS watch as a Bluetooth camera shutter for your phone, without installing any app on the phone.**
 
-Your watch pairs as a standard Bluetooth remote and triggers your phone's own camera app, keeping full native camera quality, lenses, and modes.
+Your watch pairs as a standard Bluetooth shutter remote and triggers your phone's built-in camera app, keeping all of your phone's lenses and camera modes.
 
-[![Latest Release](https://img.shields.io/github/v/release/raghavsatyadev/CameraButton?style=flat-square&label=Release&color=2563eb)](https://github.com/raghavsatyadev/CameraButton/releases/latest)
-[![Platform](https://img.shields.io/badge/Platform-Wear%20OS%203%2B-0f766e?style=flat-square)](#how-to-use)
-[![No Phone App](https://img.shields.io/badge/Phone%20App-Not%20Required-16a34a?style=flat-square)](#what-it-does)
-[![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square)](LICENSE)
+[![Latest Release](https://img.shields.io/github/v/release/raghavsatyadev/CameraButton?style=flat-square&label=Release&color=3b4cca)](https://github.com/raghavsatyadev/CameraButton/releases/latest)
+[![Platform](https://img.shields.io/badge/Platform-Wear%20OS%203%2B-1b6b46?style=flat-square)](#how-to-use)
+[![License: MIT](https://img.shields.io/badge/License-MIT-d97706?style=flat-square)](LICENSE)
+
+[Download Watch APK](https://github.com/raghavsatyadev/CameraButton/releases/latest)
 
 </div>
 
 <p align="center">
-  <img src="docs/remote.png" width="200" alt="Watch remote shutter screen">
-  <img src="docs/devices.png" width="200" alt="Connected phone list">
-  <img src="docs/settings.png" width="200" alt="Shutter key settings">
+  <img src="docs/remote.png" width="28%" alt="Watch remote shutter screen">
+  <img src="docs/devices.png" width="28%" alt="Connected phone list">
+  <img src="docs/settings.png" width="28%" alt="Shutter key and timer settings">
 </p>
 
 ---
 
 ## What It Does
 
-- **One-tap shutter &amp; self-timer:** Snap immediately or use a 3-, 5-, or 10-second countdown.
-- **Works with any camera app:** Pick whichever key your phone's camera responds to (*Volume Up*, *Volume Down*, *Enter*, or *Space*).
-- **Stays ready:** Keeps the Bluetooth link alive in the background, with an optional keep-screen-on toggle for group shots.
+- **Instant shot or self-timer:** Take a photo right away or start a 3, 5, or 10 second countdown on your wrist.
+- **Works with your phone's own camera:** Sends the key your camera app already listens for (*Volume Up*, *Volume Down*, *Enter*, or *Space*).
+- **Ready for group photos:** Holds the Bluetooth connection in the background and includes an optional keep-screen-on switch while framing shots.
 
 ## How to Use
 
-1. Install the APK from **[Releases](../../releases)** on your watch (Wear OS 3+).
-2. Open **CameraButton**, tap **Pair**, and pair with your watch from your phone's Bluetooth settings.
-3. Open your phone's camera app and tap the shutter button on your watch.
+1. Download the watch APK from **[Releases](https://github.com/raghavsatyadev/CameraButton/releases/latest)** and install it on your Wear OS 3+ watch.
+2. Open **CameraButton** on your watch, tap **Choose phone**, and pair the watch from your phone's Bluetooth settings if it is not paired yet.
+3. Open any camera app on your phone and tap the orange shutter button on your watch.
 
 > [!NOTE]
-> If your phone connects and disconnects right away, forget the pairing on both devices and pair again while CameraButton is open.
+> If your phone connects and drops right away, forget the Bluetooth pairing on both your phone and watch, then pair again while CameraButton is open on the watch.
 
-**Set up by an AI agent:** every setting lives in one JSON file that an agent can read or push over adb. See **[Settings for AI agents](docs/agent-settings.md)** and the [settings schema](docs/settings.schema.json).
+<details>
+<summary>For developers</summary>
+
+Build the debug watch APK:
+
+```bash
+./gradlew :wear:assembleDevDebug
+```
+
+Every setting is stored in a single JSON file that can be read or pushed over `adb`. See [docs/agent-settings.md](docs/agent-settings.md) and [docs/settings.schema.json](docs/settings.schema.json).
+
+</details>
 
 ---
 

@@ -104,29 +104,44 @@ internal fun RemoteContent(
         countdown = countdown,
         pulse = pulse,
         onClick = onShoot,
-        modifier = Modifier.align(Alignment.Center).size(maxWidth * 0.46f),
+        modifier = Modifier.align(Alignment.Center).size(maxWidth * 0.48f),
       )
       Row(
         modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 0.dp),
         horizontalArrangement = Arrangement.spacedBy(maxWidth * 0.18f),
       ) {
+        val timerActive = timerSeconds > 0
         FilledTonalIconButton(
           onClick = onTimer,
           shapes = IconButtonDefaults.animatedShapes(),
+          colors =
+            IconButtonDefaults.filledTonalIconButtonColors(
+              containerColor =
+                if (timerActive) MaterialTheme.colorScheme.surfaceContainerHigh
+                else MaterialTheme.colorScheme.surfaceContainerLow,
+              contentColor =
+                if (timerActive) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
           modifier = Modifier.size(IconButtonDefaults.SmallButtonSize),
         ) {
-          if (timerSeconds == 0) {
+          if (!timerActive) {
             Icon(painterResource(R.drawable.ic_timer), stringResource(R.string.timer_off))
           } else {
             Text(
               text = stringResource(R.string.timer_short, timerSeconds),
-              style = MaterialTheme.typography.labelMedium,
+              style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
             )
           }
         }
         FilledTonalIconButton(
           onClick = onSettings,
           shapes = IconButtonDefaults.animatedShapes(),
+          colors =
+            IconButtonDefaults.filledTonalIconButtonColors(
+              containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+              contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            ),
           modifier = Modifier.size(IconButtonDefaults.SmallButtonSize),
         ) {
           Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings))
@@ -221,7 +236,12 @@ private fun StatusChip(state: RemoteState, onClick: () -> Unit, modifier: Modifi
     onClick = onClick,
     modifier = modifier,
     colors =
-      if (connected) ButtonDefaults.filledTonalButtonColors()
+      if (connected)
+        ButtonDefaults.filledTonalButtonColors(
+          containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+          contentColor = MaterialTheme.colorScheme.onSurface,
+          iconColor = MaterialTheme.colorScheme.primary,
+        )
       else ButtonDefaults.outlinedButtonColors(),
     border = if (connected) null else ButtonDefaults.outlinedButtonBorder(enabled = true),
     icon = {
@@ -230,6 +250,13 @@ private fun StatusChip(state: RemoteState, onClick: () -> Unit, modifier: Modifi
         contentDescription = null,
       )
     },
-    label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+    label = {
+      Text(
+        text = label,
+        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    },
   )
 }
