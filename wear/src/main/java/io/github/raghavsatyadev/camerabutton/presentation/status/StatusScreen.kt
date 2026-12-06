@@ -12,6 +12,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -40,6 +42,7 @@ import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
 import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
+import io.github.raghavsatyadev.camerabutton.presentation.theme.luminousReadyRing
 
 /** The runtime permissions the remote needs before it can register with Bluetooth. */
 private val PERMISSIONS = buildList {
@@ -126,12 +129,24 @@ internal fun StatusContent(state: RemoteState, onAction: () -> Unit) {
   ) { contentPadding ->
     TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
       item {
-        Icon(
-          painter = painterResource(copy.icon),
-          contentDescription = null,
-          tint = MaterialTheme.colorScheme.primary,
-          modifier = Modifier.size(36.dp).transformedHeight(this, spec),
-        )
+        Box(
+          contentAlignment = Alignment.Center,
+          modifier =
+            Modifier.size(56.dp)
+              .luminousReadyRing(
+                connected = false,
+                seedColor = MaterialTheme.colorScheme.primary,
+                strokeWidth = 2.dp,
+              )
+              .transformedHeight(this, spec),
+        ) {
+          Icon(
+            painter = painterResource(copy.icon),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(30.dp),
+          )
+        }
       }
       item {
         Text(

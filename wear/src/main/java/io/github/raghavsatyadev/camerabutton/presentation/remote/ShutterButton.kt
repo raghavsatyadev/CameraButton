@@ -36,6 +36,7 @@ import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.presentation.Countdown
 import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
+import io.github.raghavsatyadev.camerabutton.presentation.theme.luminousReadyRing
 
 /**
  * The big round shutter. Its corners morph while pressed (expressive animated shapes), a ring
@@ -58,7 +59,14 @@ fun ShutterButton(
       label = "countdown",
     )
 
-  Box(modifier.aspectRatio(1f), contentAlignment = Alignment.Center) {
+  val ringModifier =
+    if (countdown == null) {
+      Modifier.luminousReadyRing(connected = enabled, seedColor = MaterialTheme.colorScheme.primary)
+    } else {
+      Modifier
+    }
+
+  Box(modifier.aspectRatio(1f).then(ringModifier), contentAlignment = Alignment.Center) {
     if (countdown != null) {
       CircularProgressIndicator(
         progress = { progress },
