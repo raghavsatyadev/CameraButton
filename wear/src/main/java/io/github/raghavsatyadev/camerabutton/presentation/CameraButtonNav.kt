@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.camerabutton.presentation
 
+import androidx.activity.compose.ReportDrawnWhen
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +45,10 @@ fun CameraButtonNav(viewModel: RemoteViewModel) {
   val state by viewModel.state.collectAsStateWithLifecycle()
   val backStack = remember { mutableStateListOf<Route>(Route.Remote) }
   var error by remember { mutableStateOf<Int?>(null) }
+
+  // Time to full display: once the Bluetooth remote has left Starting (it always falls back to
+  // Unsupported after a timeout), the first real screen is up.
+  ReportDrawnWhen { state != RemoteState.Starting }
 
   LaunchedEffect(Unit) { viewModel.messages.collect { error = it } }
   // Picking a phone on the devices screen returns to the shutter as soon as it connects.

@@ -4,6 +4,7 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.hotswan.compiler)
+  alias(libs.plugins.baselineprofile)
 }
 
 val secretProps =
@@ -60,6 +61,7 @@ android {
 
 androidComponents {
   beforeVariants { variant ->
+    // Dev is debug only; Prod covers release plus the profile-generation clones of it.
     if (
       (variant.flavorName == "Dev" && variant.buildType != "debug") ||
         (variant.flavorName == "Prod" && variant.buildType == "debug")
@@ -67,6 +69,14 @@ androidComponents {
       variant.enable = false
     }
   }
+}
+
+baselineProfile {
+  // Generated on demand (see .github/workflows/baseline-profile.yml), then committed.
+  automaticGenerationDuringBuild = false
+  saveInSrc = true
+  mergeIntoMain = true
+  dexLayoutOptimization = true
 }
 
 kotlin { jvmToolchain(21) }
@@ -90,6 +100,8 @@ dependencies {
   implementation(libs.androidx.core.ktx)
   implementation(libs.androidx.core.splashscreen)
   implementation(libs.androidx.datastore.preferences)
+  implementation(libs.androidx.profileinstaller)
+  "baselineProfile"(project(":baselineprofile"))
   testImplementation(libs.junit)
   debugImplementation(libs.androidx.compose.ui.tooling)
 }

@@ -22,4 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "CameraButton"
 
-include(":wear")
+include(":wear", ":baselineprofile")
