@@ -203,9 +203,41 @@ private val BrandColors =
     onErrorContainer = Color(0xFFFFD7CE),
   )
 
+/** Daylight variant of [BrandColors]: warm paper surfaces with a deeper shutter orange for contrast. */
+private val BrandLightColors =
+  ColorScheme(
+    primary = Color(0xFF9A4A00),
+    primaryDim = Color(0xFF7A3B00),
+    primaryContainer = Color(0xFFFFDCC2),
+    onPrimary = Color(0xFFFFFFFF),
+    onPrimaryContainer = Color(0xFF311300),
+    secondary = Color(0xFF755845),
+    secondaryContainer = Color(0xFFFFDCC4),
+    onSecondary = Color(0xFFFFFFFF),
+    onSecondaryContainer = Color(0xFF2B1708),
+    tertiary = Color(0xFF7A5900),
+    tertiaryContainer = Color(0xFFFFDEA6),
+    onTertiary = Color(0xFFFFFFFF),
+    onTertiaryContainer = Color(0xFF261900),
+    surfaceContainerLow = Color(0xFFFCEBDD),
+    surfaceContainer = Color(0xFFF6E5D7),
+    surfaceContainerHigh = Color(0xFFF0DFD1),
+    onSurface = Color(0xFF221A12),
+    onSurfaceVariant = Color(0xFF52443A),
+    outline = Color(0xFF85746A),
+    outlineVariant = Color(0xFFD7C3B6),
+    background = Color(0xFFFFF8F3),
+    onBackground = Color(0xFF221A12),
+    error = Color(0xFFBA1A1A),
+    errorContainer = Color(0xFFFFDAD6),
+    onError = Color(0xFFFFFFFF),
+    onErrorContainer = Color(0xFF410002),
+  )
+
+/** Dark uses the watch's dynamic colours when it has them; light always uses the brand palette. */
 @Composable
-fun CameraButtonTheme(content: @Composable () -> Unit) {
-  val colors = dynamicColorScheme(LocalContext.current) ?: BrandColors
+fun CameraButtonTheme(dark: Boolean = true, content: @Composable () -> Unit) {
+  val colors = if (dark) dynamicColorScheme(LocalContext.current) ?: BrandColors else BrandLightColors
   MaterialTheme(
     colorScheme = colors,
     typography = CameraButtonTypography,

@@ -17,6 +17,7 @@ data class Settings(
   val timerSeconds: Int = 0,
   val keepScreenOn: Boolean = true,
   val lastHostAddress: String? = null,
+  val themeMode: ThemeMode = ThemeMode.DARK,
 )
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -34,6 +35,8 @@ class SettingsRepository(context: Context) {
 
   suspend fun setKeepScreenOn(on: Boolean) = store.edit { it[KEEP_SCREEN_ON] = on }
 
+  suspend fun setThemeMode(mode: ThemeMode) = store.edit { it[THEME_MODE] = mode.name }
+
   suspend fun setLastHost(address: String) = store.edit { it[LAST_HOST] = address }
 
   /** Forgets the last phone if it was [address]. */
@@ -47,6 +50,9 @@ class SettingsRepository(context: Context) {
       timerSeconds = this[TIMER] ?: 0,
       keepScreenOn = this[KEEP_SCREEN_ON] ?: true,
       lastHostAddress = this[LAST_HOST],
+      themeMode =
+        this[THEME_MODE]?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } }
+          ?: ThemeMode.DARK,
     )
 
   companion object {
@@ -57,5 +63,6 @@ class SettingsRepository(context: Context) {
     private val TIMER = intPreferencesKey("timer_seconds")
     private val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
     private val LAST_HOST = stringPreferencesKey("last_host")
+    private val THEME_MODE = stringPreferencesKey("theme_mode")
   }
 }

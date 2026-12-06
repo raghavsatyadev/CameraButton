@@ -7,6 +7,7 @@ import io.github.raghavsatyadev.camerabutton.CameraButtonApp
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
 import io.github.raghavsatyadev.camerabutton.bluetooth.ShutterKey
 import io.github.raghavsatyadev.camerabutton.data.Settings
+import io.github.raghavsatyadev.camerabutton.data.ThemeMode
 import io.github.raghavsatyadev.camerabutton.data.SettingsRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -84,6 +85,8 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
   fun setShutterKey(key: ShutterKey) = viewModelScope.launch { repository.setShutterKey(key) }
 
   fun setKeepScreenOn(on: Boolean) = viewModelScope.launch { repository.setKeepScreenOn(on) }
+
+  fun setThemeMode(mode: ThemeMode) = viewModelScope.launch { repository.setThemeMode(mode) }
 
   fun connect(address: String) = remote.connect(address)
 

@@ -1,5 +1,6 @@
 package io.github.raghavsatyadev.camerabutton.presentation.settings
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,8 +28,10 @@ import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.bluetooth.ShutterKey
 import io.github.raghavsatyadev.camerabutton.data.Settings
 import io.github.raghavsatyadev.camerabutton.data.SettingsRepository
+import io.github.raghavsatyadev.camerabutton.data.ThemeMode
 import io.github.raghavsatyadev.camerabutton.presentation.RemoteViewModel
 import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
+import io.github.raghavsatyadev.camerabutton.presentation.theme.rememberThemeRevealTrigger
 
 @Composable
 fun SettingsScreen(viewModel: RemoteViewModel) {
@@ -38,6 +41,7 @@ fun SettingsScreen(viewModel: RemoteViewModel) {
     onShutterKey = viewModel::setShutterKey,
     onTimer = viewModel::setTimer,
     onKeepScreenOn = viewModel::setKeepScreenOn,
+    onThemeMode = viewModel::setThemeMode,
   )
 }
 
@@ -47,7 +51,9 @@ internal fun SettingsContent(
   onShutterKey: (ShutterKey) -> Unit,
   onTimer: (Int) -> Unit,
   onKeepScreenOn: (Boolean) -> Unit,
+  onThemeMode: (ThemeMode) -> Unit = {},
 ) {
+  val systemDark = isSystemInDarkTheme()
   val listState = rememberTransformingLazyColumnState()
   val spec = rememberTransformationSpec()
 
@@ -120,9 +126,40 @@ internal fun SettingsContent(
           label = { Text(stringResource(R.string.settings_keep_screen_on)) },
         )
       }
+      item { Header(stringResource(R.string.settings_theme), spec) }
+      items(count = ThemeMode.entries.size) { index ->
+        val mode = ThemeMode.entries[index]
+        // A pick that changes the colours uncovers them with a circle from the picked row.
+        val reveal = rememberThemeRevealTrigger()
+        RadioButton(
+          selected = settings.themeMode == mode,
+          onSelect = {
+            if (mode != settings.themeMode) {
+              reveal.run(mode.isDark(systemDark)) { onThemeMode(mode) }
+            }
+          },
+          modifier =
+            Modifier.minimumVerticalContentPadding(
+                ButtonDefaults.minimumVerticalListContentPadding
+              )
+              .fillMaxWidth()
+              .transformedHeight(this, spec)
+              .then(reveal.modifier),
+          transformation = SurfaceTransformation(spec),
+          label = { Text(stringResource(mode.label)) },
+        )
+      }
     }
   }
 }
+
+private val ThemeMode.label: Int
+  get() =
+    when (this) {
+      ThemeMode.SYSTEM -> R.string.theme_system
+      ThemeMode.LIGHT -> R.string.theme_light
+      ThemeMode.DARK -> R.string.theme_dark
+    }
 
 @WearPreviewDevices
 @WearPreviewFontScales
@@ -131,6 +168,19 @@ private fun SettingsPreview() {
   CameraButtonTheme {
     SettingsContent(
       settings = Settings(shutterKey = ShutterKey.VOLUME_UP, timerSeconds = 3, keepScreenOn = true),
+      onShutterKey = {},
+      onTimer = {},
+      onKeepScreenOn = {},
+    )
+  }
+}
+
+@WearPreviewDevices
+@Composable
+private fun SettingsLightPreview() {
+  CameraButtonTheme(dark = false) {
+    SettingsContent(
+      settings = Settings(themeMode = ThemeMode.LIGHT),
       onShutterKey = {},
       onTimer = {},
       onKeepScreenOn = {},

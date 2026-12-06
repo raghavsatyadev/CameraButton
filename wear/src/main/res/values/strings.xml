@@ -46,6 +46,10 @@
     <string name="settings_screen">Screen</string>
     <string name="settings_keep_screen_on">Keep screen on</string>
     <string name="settings_keep_screen_on_hint">While connected to a phone</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">Follow watch</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 
     <!-- Status screen -->
     <string name="status_permission_title">Allow Bluetooth</string>
