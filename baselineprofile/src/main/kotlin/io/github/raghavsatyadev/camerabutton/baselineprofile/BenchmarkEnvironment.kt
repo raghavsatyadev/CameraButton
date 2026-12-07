@@ -4,7 +4,10 @@ import android.view.KeyEvent
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 
 internal const val TARGET_APP_ID = "io.github.raghavsatyadev.camerabutton"
@@ -75,13 +78,15 @@ internal fun MacrobenchmarkScope.clickLabel(
   label: String,
   timeoutMs: Long = SHORT_WAIT_MS,
 ): Boolean {
-  val target =
-    device.wait(Until.findObject(By.descContains(label)), timeoutMs)
-      ?: device.wait(Until.findObject(By.textContains(label)), timeoutMs)
-      ?: return false
-  target.click()
+  val selector =
+    when {
+      device.wait(Until.hasObject(By.descContains(label)), timeoutMs) -> By.descContains(label)
+      device.wait(Until.hasObject(By.textContains(label)), timeoutMs) -> By.textContains(label)
+      else -> return false
+    }
+  val clicked = onFresh(selector) { it.click() }
   device.waitForIdle()
-  return true
+  return clicked
 }
 
 /** Wear swipe-to-dismiss, the way a user leaves a sub-screen. */
@@ -92,10 +97,32 @@ internal fun MacrobenchmarkScope.swipeBack() {
 }
 
 internal fun MacrobenchmarkScope.scrollList() {
-  val list = device.wait(Until.findObject(By.scrollable(true)), SHORT_WAIT_MS) ?: return
-  list.setGestureMargin(device.displayWidth / 5)
-  list.fling(Direction.DOWN)
-  device.waitForIdle()
-  list.fling(Direction.UP)
-  device.waitForIdle()
+  if (!device.wait(Until.hasObject(By.scrollable(true)), SHORT_WAIT_MS)) return
+  listOf(Direction.DOWN, Direction.UP).forEach { direction ->
+    onFresh(By.scrollable(true)) {
+      it.setGestureMargin(device.displayWidth / 5)
+      it.fling(direction)
+    }
+    device.waitForIdle()
+  }
+}
+
+/**
+ * Finds the object afresh for every try: a recomposition or screen transition between the find and
+ * the use leaves a held UiObject2 stale. False when nothing matches.
+ */
+private fun MacrobenchmarkScope.onFresh(
+  selector: BySelector,
+  action: (UiObject2) -> Unit,
+): Boolean {
+  repeat(3) {
+    val target = device.findObject(selector) ?: return false
+    try {
+      action(target)
+      return true
+    } catch (_: StaleObjectException) {
+      device.waitForIdle()
+    }
+  }
+  return false
 }
