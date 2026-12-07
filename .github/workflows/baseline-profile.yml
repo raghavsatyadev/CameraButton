@@ -52,7 +52,7 @@ jobs:
 
       - name: Generate the profile
         run: >
-          chmod +x gradlew && ./gradlew :wear:generateProdReleaseBaselineProfile
+          chmod +x gradlew && ./gradlew :wear:generateBaselineProfile
           -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect
           --console=plain
 
