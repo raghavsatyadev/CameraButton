@@ -27,6 +27,7 @@ Your watch pairs as a standard Bluetooth shutter remote and triggers your phone'
 - **Instant shot or self-timer:** Take a photo right away or start a 3, 5, or 10 second countdown on your wrist.
 - **Works with your phone's own camera:** Sends the key your camera app already listens for (*Volume Up*, *Volume Down*, *Enter*, or *Space*).
 - **Ready for group photos:** Holds the Bluetooth connection in the background and includes an optional keep-screen-on switch while framing shots.
+- **Light or dark:** A sun/moon button on the remote screen switches the theme with a circular reveal.
 
 ## How to Use
 
