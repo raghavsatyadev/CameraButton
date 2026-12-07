@@ -1,9 +1,8 @@
-package io.github.raghavsatyadev.camerabutton.baselineprofile
+﻿package io.github.raghavsatyadev.camerabutton.baselineprofile
 
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.benchmark.macro.junit4.BaselineProfileRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.filters.LargeTest
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -14,7 +13,6 @@ import org.junit.runner.RunWith
  * managed device only the status screen exists; run on a real watch to cover the rest.
  */
 @RunWith(AndroidJUnit4::class)
-@LargeTest
 class BaselineProfileGenerator {
   @get:Rule val rule = BaselineProfileRule()
 
