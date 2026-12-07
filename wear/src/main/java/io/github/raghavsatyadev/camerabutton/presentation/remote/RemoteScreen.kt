@@ -1,10 +1,12 @@
 package io.github.raghavsatyadev.camerabutton.presentation.remote
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,6 +21,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -124,19 +128,43 @@ internal fun RemoteContent(
         horizontalArrangement = Arrangement.spacedBy(maxWidth * 0.18f),
       ) {
         val timerActive = timerSeconds > 0
+        // Press sinks on a spring; switching the timer on or off springs the colours across. The scales
+        // are read only inside graphicsLayer, so a press never recomposes this screen frame by frame.
+        val timerInteraction = remember { MutableInteractionSource() }
+        val timerScale = rememberPressScale(timerInteraction, pressedScale = 0.88f)
+        val settingsInteraction = remember { MutableInteractionSource() }
+        val settingsScale = rememberPressScale(settingsInteraction, pressedScale = 0.88f)
+        val colorSpring = spring<Color>(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)
+        val timerContainer by
+          animateColorAsState(
+            targetValue =
+              if (timerActive) MaterialTheme.colorScheme.surfaceContainerHigh
+              else MaterialTheme.colorScheme.surfaceContainerLow,
+            animationSpec = colorSpring,
+            label = "timerContainer",
+          )
+        val timerContent by
+          animateColorAsState(
+            targetValue =
+              if (timerActive) MaterialTheme.colorScheme.primary
+              else MaterialTheme.colorScheme.onSurfaceVariant,
+            animationSpec = colorSpring,
+            label = "timerContent",
+          )
         FilledTonalIconButton(
           onClick = onTimer,
+          interactionSource = timerInteraction,
           shapes = IconButtonDefaults.animatedShapes(),
           colors =
             IconButtonDefaults.filledTonalIconButtonColors(
-              containerColor =
-                if (timerActive) MaterialTheme.colorScheme.surfaceContainerHigh
-                else MaterialTheme.colorScheme.surfaceContainerLow,
-              contentColor =
-                if (timerActive) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant,
+              containerColor = timerContainer,
+              contentColor = timerContent,
             ),
-          modifier = Modifier.size(IconButtonDefaults.SmallButtonSize),
+          modifier =
+            Modifier.size(IconButtonDefaults.SmallButtonSize).graphicsLayer {
+              scaleX = timerScale.value
+              scaleY = timerScale.value
+            },
         ) {
           if (!timerActive) {
             Icon(painterResource(R.drawable.ic_timer), stringResource(R.string.timer_off))
@@ -149,13 +177,18 @@ internal fun RemoteContent(
         }
         FilledTonalIconButton(
           onClick = onSettings,
+          interactionSource = settingsInteraction,
           shapes = IconButtonDefaults.animatedShapes(),
           colors =
             IconButtonDefaults.filledTonalIconButtonColors(
               containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
               contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             ),
-          modifier = Modifier.size(IconButtonDefaults.SmallButtonSize),
+          modifier =
+            Modifier.size(IconButtonDefaults.SmallButtonSize).graphicsLayer {
+              scaleX = settingsScale.value
+              scaleY = settingsScale.value
+            },
         ) {
           Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings))
         }

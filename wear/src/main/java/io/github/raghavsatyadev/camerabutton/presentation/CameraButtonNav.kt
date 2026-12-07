@@ -3,9 +3,14 @@ package io.github.raghavsatyadev.camerabutton.presentation
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +33,7 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.ConfirmationDialogDefaults
 import androidx.wear.compose.material3.FailureConfirmationDialog
+import androidx.wear.compose.material3.MotionScheme
 import androidx.wear.compose.material3.confirmationDialogCurvedText
 import androidx.wear.compose.navigation3.rememberSwipeDismissableSceneStrategy
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
@@ -92,9 +98,43 @@ private fun RemoteState.isBlocking(): Boolean =
     this == RemoteState.BluetoothOff ||
     this == RemoteState.Busy
 
+// Screen-level motion stays on the non-bouncy standard scheme; the controls keep the springy feel.
+private val ScreenMotion = MotionScheme.standard()
+
+/** Forward: the new screen slides in from the right, growing from 92% while it fades up. */
+private fun wearPushTransition(): ContentTransform =
+  (slideInHorizontally(ScreenMotion.defaultSpatialSpec()) { it / 3 } +
+    scaleIn(ScreenMotion.defaultSpatialSpec(), initialScale = 0.92f) +
+    fadeIn(ScreenMotion.defaultEffectsSpec())) togetherWith
+    (slideOutHorizontally(ScreenMotion.defaultSpatialSpec()) { -it / 4 } +
+      scaleOut(ScreenMotion.defaultSpatialSpec(), targetScale = 0.92f) +
+      fadeOut(ScreenMotion.fastEffectsSpec()))
+
 /**
- * The remote and its sub-screens. The Wear swipe-dismissable scene supplies the enter, exit, pop and
- * predictive-back animations itself.
+ * Back: the top screen follows the swipe-to-dismiss direction (to the right) and shrinks away while
+ * the screen underneath settles back in. Software back and the system swipe share this exactly.
+ */
+private fun wearPopTransition(): ContentTransform =
+  (slideInHorizontally(ScreenMotion.defaultSpatialSpec()) { -it / 4 } +
+    scaleIn(ScreenMotion.defaultSpatialSpec(), initialScale = 0.92f) +
+    fadeIn(ScreenMotion.defaultEffectsSpec())) togetherWith
+    (slideOutHorizontally(ScreenMotion.defaultSpatialSpec()) { it / 3 } +
+      scaleOut(ScreenMotion.defaultSpatialSpec(), targetScale = 0.92f) +
+      fadeOut(ScreenMotion.fastEffectsSpec()))
+
+/**
+ * On API 35+ the Wear predictive-back scene puts its own specs in the scene metadata, merged under
+ * each entry's metadata, and scene metadata outranks the NavDisplay defaults. So every entry carries
+ * the same three specs that NavDisplay gets.
+ */
+private val WearMotionMetadata =
+  NavDisplay.transitionSpec { wearPushTransition() } +
+    NavDisplay.popTransitionSpec { wearPopTransition() } +
+    NavDisplay.predictivePopTransitionSpec { _ -> wearPopTransition() }
+
+/**
+ * The remote and its sub-screens, with one shared scale + slide + fade for push, pop and
+ * predictive back.
  */
 @Composable
 private fun RemoteNavDisplay(viewModel: RemoteViewModel, backStack: SnapshotStateList<Route>) {
@@ -109,15 +149,15 @@ private fun RemoteNavDisplay(viewModel: RemoteViewModel, backStack: SnapshotStat
         ),
       entryProvider =
         entryProvider {
-          entry<Route.Remote> {
+          entry<Route.Remote>(metadata = WearMotionMetadata) {
             RemoteScreen(
               viewModel = viewModel,
               onDevices = { backStack.add(Route.Devices) },
               onSettings = { backStack.add(Route.Settings) },
             )
           }
-          entry<Route.Devices> { DevicesScreen(viewModel) }
-          entry<Route.Settings> { SettingsScreen(viewModel) }
+          entry<Route.Devices>(metadata = WearMotionMetadata) { DevicesScreen(viewModel) }
+          entry<Route.Settings>(metadata = WearMotionMetadata) { SettingsScreen(viewModel) }
         },
     )
   val sceneState =
@@ -128,7 +168,13 @@ private fun RemoteNavDisplay(viewModel: RemoteViewModel, backStack: SnapshotStat
     )
   val backEventState = rememberNavigationEventState(sceneState)
   NavigationBackHandler(sceneState, backEventState, onBackCompleted = onBack)
-  NavDisplay(sceneState = sceneState, navigationEventState = backEventState)
+  NavDisplay(
+    sceneState = sceneState,
+    navigationEventState = backEventState,
+    transitionSpec = { wearPushTransition() },
+    popTransitionSpec = { wearPopTransition() },
+    predictivePopTransitionSpec = { _ -> wearPopTransition() },
+  )
 }
 
 @Composable
