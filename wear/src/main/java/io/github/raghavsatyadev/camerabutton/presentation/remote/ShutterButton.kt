@@ -95,7 +95,7 @@ fun ShutterButton(
           contentColor = MaterialTheme.colorScheme.onPrimary,
         ),
       modifier =
-        Modifier.fillMaxSize().padding(10.dp).graphicsLayer {
+        Modifier.fillMaxSize().padding(8.dp).graphicsLayer {
           val scale = combinedScale(pulse.value, pressScale.value)
           scaleX = scale
           scaleY = scale

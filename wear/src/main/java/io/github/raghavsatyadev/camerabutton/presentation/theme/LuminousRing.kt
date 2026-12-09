@@ -80,19 +80,20 @@ internal fun Modifier.luminousReadyRing(
     val haloAlpha = if (connected) 0.22f else 0.10f
 
     onDrawBehind {
-      val radius = (size.minDimension - strokePx) * 0.5f
+      val maxRadius = size.minDimension * 0.5f
+      val ringRadius = (maxRadius - strokePx * 0.5f - 2.dp.toPx()).coerceAtLeast(1f)
       val center = Offset(size.width * 0.5f, size.height * 0.5f)
-      val dx = cos(phase) * radius
-      val dy = sin(phase) * radius
+      val dx = cos(phase) * ringRadius
+      val dy = sin(phase) * ringRadius
 
       drawCircle(
         brush =
           Brush.radialGradient(
             colors = listOf(warm.copy(alpha = haloAlpha), Color.Transparent),
             center = center,
-            radius = radius * 1.15f,
+            radius = maxRadius,
           ),
-        radius = radius * 1.15f,
+        radius = maxRadius,
         center = center,
       )
       drawCircle(
@@ -107,7 +108,7 @@ internal fun Modifier.luminousReadyRing(
             start = Offset(center.x - dx, center.y - dy),
             end = Offset(center.x + dx, center.y + dy),
           ),
-        radius = radius,
+        radius = ringRadius,
         center = center,
         style = Stroke(width = strokePx),
       )
