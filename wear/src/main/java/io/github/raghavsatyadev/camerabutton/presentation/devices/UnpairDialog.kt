@@ -1,6 +1,9 @@
 package io.github.raghavsatyadev.camerabutton.presentation.devices
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.wear.compose.material3.AlertDialog
@@ -15,10 +18,14 @@ import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonThem
 /** Asks before forgetting [host]; hidden while [host] is null. */
 @Composable
 fun UnpairDialog(host: Host?, onConfirm: (Host) -> Unit, onDismiss: () -> Unit) {
+  // Keep the last host so the title does not blank out while the dialog fades away.
+  val lastHost = remember { mutableStateOf(host) }
+  SideEffect { if (host != null) lastHost.value = host }
+  val shown = host ?: lastHost.value
   AlertDialog(
     visible = host != null,
     onDismissRequest = onDismiss,
-    title = { Text(stringResource(R.string.unpair_title, host?.name.orEmpty())) },
+    title = { Text(stringResource(R.string.unpair_title, shown?.name.orEmpty())) },
     text = { Text(stringResource(R.string.unpair_body), textAlign = TextAlign.Center) },
     confirmButton = { AlertDialogDefaults.ConfirmButton(onClick = { host?.let(onConfirm) }) },
     dismissButton = { AlertDialogDefaults.DismissButton(onClick = onDismiss) },

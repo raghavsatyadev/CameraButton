@@ -213,8 +213,12 @@ class HidRemote(
     if (!hasConnectPermission()) return false
     val target = bt.getRemoteDevice(connected.host.address)
     val sent = device.sendReport(target, key.reportId, key.pressReport())
-    delay(KEY_HOLD_MS)
-    device.sendReport(target, key.reportId, key.releaseReport())
+    try {
+      delay(KEY_HOLD_MS)
+    } finally {
+      // Also runs when a second tap cancels this press, so the phone never keeps the key held.
+      device.sendReport(target, key.reportId, key.releaseReport())
+    }
     if (!sent) Log.w(TAG, "sendReport failed for $key")
     return sent
   }
@@ -394,8 +398,12 @@ class HidRemote(
       override fun onConnectionStateChanged(device: BluetoothDevice, state: Int) {
         Log.i(TAG, "onConnectionStateChanged ${device.address} state=$state")
         when (state) {
-          BluetoothProfile.STATE_CONNECTING ->
+          BluetoothProfile.STATE_CONNECTING -> {
+            // A phone-started attempt is not quiet; a flag left by an earlier
+            // automatic reconnect must not hide its failure.
+            if (_state.value !is RemoteState.Connecting) quietConnect = false
             _state.value = RemoteState.Connecting(device.toHost())
+          }
           BluetoothProfile.STATE_CONNECTED -> onConnected(device)
           BluetoothProfile.STATE_DISCONNECTED -> onDisconnected(device)
         }

@@ -7,6 +7,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -100,9 +101,11 @@ internal fun RemoteState.connectedAddress(): String? =
     else -> null
   }
 
+// BLUETOOTH_ADVERTISE is a runtime permission only from Android 12; minSdk 30 needs the check below.
 private fun Context.canAdvertise() =
-  ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_ADVERTISE) ==
-    PackageManager.PERMISSION_GRANTED
+  Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+    ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_ADVERTISE) ==
+      PackageManager.PERMISSION_GRANTED
 
 private fun Context.openBluetoothSettings() {
   try {
