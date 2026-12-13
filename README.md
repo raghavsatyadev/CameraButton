@@ -41,10 +41,10 @@ Your watch pairs as a standard Bluetooth shutter remote and triggers your phone'
 <details>
 <summary>For developers</summary>
 
-Build the debug watch APK:
+Build the debug watch APK in one command:
 
 ```bash
-./gradlew :wear:assembleDevDebug
+git clone https://github.com/raghavsatyadev/CameraButton.git && cd CameraButton && ./gradlew :wear:assembleDevDebug
 ```
 
 Every setting is stored in a single JSON file that can be read or pushed over `adb`. See [docs/agent-settings.md](docs/agent-settings.md) and [docs/settings.schema.json](docs/settings.schema.json).
