@@ -1,6 +1,9 @@
 package io.github.raghavsatyadev.camerabutton
 
 import android.app.Application
+import android.content.Intent
+import android.net.Uri
+import androidx.wear.remote.interactions.RemoteActivityHelper
 import io.github.raghavsatyadev.camerabutton.bluetooth.HidRemote
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteService
 import io.github.raghavsatyadev.camerabutton.data.AgentSettingsDrop
@@ -28,7 +31,24 @@ class CameraButtonApp : Application() {
         appVersion = BuildConfig.VERSION_NAME,
         githubRepo = "raghavsatyadev/CameraButton",
       ),
-      AndroidDiagnosticsPlatform(this),
+      AndroidDiagnosticsPlatform(
+        context = this,
+        customUrlOpener = { url ->
+          val intent =
+            Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
+          try {
+            RemoteActivityHelper(this).startRemoteActivity(intent)
+            true
+          } catch (_: Throwable) {
+            try {
+              startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+              true
+            } catch (_: Throwable) {
+              false
+            }
+          }
+        },
+      ),
       promptOnFirstRun = false,
     )
     val transfer = SettingsTransfer(settings)

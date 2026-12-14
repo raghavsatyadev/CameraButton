@@ -110,6 +110,7 @@ dependencies {
   implementation(libs.androidx.datastore.preferences)
   implementation(libs.androidx.profileinstaller)
   implementation(libs.diagnostics.core)
+  implementation(libs.androidx.wear.remote.interactions)
   "baselineProfile"(project(":baselineprofile"))
   testImplementation(libs.junit)
   debugImplementation(libs.androidx.compose.ui.tooling)
