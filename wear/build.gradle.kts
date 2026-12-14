@@ -1,10 +1,10 @@
 import java.util.Properties
 
 plugins {
-  alias(libs.plugins.android.application)
-  alias(libs.plugins.kotlin.compose)
-  alias(libs.plugins.hotswan.compiler)
-  alias(libs.plugins.baselineprofile)
+  alias(appkit.plugins.android.application)
+  alias(appkit.plugins.compose.compiler)
+  alias(appkit.plugins.hotswan.compiler)
+  alias(appkit.plugins.baselineprofile)
 }
 
 val secretProps =
@@ -90,25 +90,26 @@ baselineProfile {
 kotlin { jvmToolchain(21) }
 
 dependencies {
-  implementation(platform(libs.androidx.compose.bom))
-  implementation(libs.androidx.compose.ui)
-  implementation(libs.androidx.compose.ui.tooling.preview)
+  implementation(platform(appkit.androidx.compose.bom))
+  // Keep androidx Compose foundation on the same version as ui.
+  implementation(appkit.androidx.compose.ui)
+  implementation(appkit.androidx.compose.foundation)
+  implementation(appkit.androidx.compose.ui.tooling.preview)
   implementation(libs.androidx.wear.compose.material3)
   implementation(libs.androidx.wear.compose.foundation)
   implementation(libs.androidx.wear.compose.navigation3)
-  implementation(libs.androidx.navigation3.runtime)
-  implementation(libs.androidx.navigation3.ui)
+  implementation(appkit.bundles.navigation)
   implementation(libs.androidx.wear.compose.ui.tooling)
   implementation(libs.androidx.wear.tooling.preview)
-  implementation(libs.androidx.activity.compose)
-  implementation(libs.androidx.lifecycle.viewmodel.compose)
-  implementation(libs.androidx.lifecycle.runtime.compose)
+  implementation(appkit.androidx.activity.compose)
+  implementation(appkit.lifecycle.viewmodel.compose)
+  implementation(appkit.lifecycle.runtime.compose)
   implementation(libs.androidx.lifecycle.service)
-  implementation(libs.androidx.lifecycle.viewmodel.navigation3)
-  implementation(libs.androidx.core.ktx)
-  implementation(libs.androidx.core.splashscreen)
-  implementation(libs.androidx.datastore.preferences)
-  implementation(libs.androidx.profileinstaller)
+  implementation(appkit.lifecycle.viewmodel.navigation3)
+  implementation(appkit.androidx.core.ktx)
+  implementation(appkit.androidx.splashscreen)
+  implementation(appkit.androidx.datastore.preferences)
+  implementation(appkit.androidx.profileinstaller)
   implementation(appkit.appkit.diagnostics.core)
   implementation(appkit.appkit.theme.reveal)
   implementation(appkit.appkit.ui.motion)
@@ -120,6 +121,6 @@ dependencies {
   "GitImplementation"(appkit.appkit.updater.android.installer)
   implementation(libs.androidx.wear.remote.interactions)
   "baselineProfile"(project(":baselineprofile"))
-  testImplementation(libs.junit)
-  debugImplementation(libs.androidx.compose.ui.tooling)
+  testImplementation(appkit.junit)
+  debugImplementation(appkit.androidx.compose.ui.tooling)
 }
