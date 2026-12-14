@@ -4,6 +4,9 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -11,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScope
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ListHeaderDefaults
@@ -29,20 +33,50 @@ import io.github.raghavsatyadev.camerabutton.bluetooth.ShutterKey
 import io.github.raghavsatyadev.camerabutton.data.Settings
 import io.github.raghavsatyadev.camerabutton.data.SettingsRepository
 import io.github.raghavsatyadev.camerabutton.data.ThemeMode
+import io.github.raghavsatyadev.camerabutton.presentation.ErrorConfirmationDialog
 import io.github.raghavsatyadev.camerabutton.presentation.RemoteViewModel
 import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
 import io.github.raghavsatyadev.camerabutton.presentation.theme.rememberThemeRevealTrigger
+import io.github.raghavsatyadev.diagnostics.DiagnosticsManager
+import io.github.raghavsatyadev.diagnostics.ReportKind
 
 @Composable
 fun SettingsScreen(viewModel: RemoteViewModel) {
   val settings by viewModel.settings.collectAsStateWithLifecycle()
+  val diagnostics by DiagnosticsManager.state.collectAsStateWithLifecycle()
+  var reportError by remember { mutableStateOf<Int?>(null) }
   SettingsContent(
     settings = settings,
     onShutterKey = viewModel::setShutterKey,
     onTimer = viewModel::setTimer,
     onKeepScreenOn = viewModel::setKeepScreenOn,
     onThemeMode = viewModel::setThemeMode,
+    diagnosticsEnabled = diagnostics.isEnabled,
+    hasPendingCrash = diagnostics.pendingCrash != null,
+    onDiagnostics = DiagnosticsManager::setOptIn,
+    onReportBug = { if (!openIssue()) reportError = R.string.diagnostics_report_failed },
   )
+  ErrorConfirmationDialog(errorRes = reportError, onDismiss = { reportError = null })
+}
+
+/** Keeps the stack trace short enough to fit in the URL, as a watch can't paste a longer report. */
+private const val MAX_TRACE_CHARS = 1200
+
+/** Opens a prefilled GitHub issue; false when nothing on the watch can open the link. */
+private fun openIssue(): Boolean {
+  val state = DiagnosticsManager.state.value
+  val crash = state.pendingCrash
+  val payload =
+    DiagnosticsManager.buildIssuePayload(
+      kind = if (crash != null) ReportKind.CRASH else ReportKind.BUG,
+      title = "",
+      userDescription = "",
+      crashReport = crash?.copy(stackTrace = crash.stackTrace.take(MAX_TRACE_CHARS)),
+      includeDeviceInfo = true,
+      includeCrashTrace = crash != null,
+      includeLogs = state.isEnabled,
+    ) ?: return false
+  return DiagnosticsManager.submitToGitHub(payload)
 }
 
 @Composable
@@ -52,6 +86,10 @@ internal fun SettingsContent(
   onTimer: (Int) -> Unit,
   onKeepScreenOn: (Boolean) -> Unit,
   onThemeMode: (ThemeMode) -> Unit = {},
+  diagnosticsEnabled: Boolean = false,
+  hasPendingCrash: Boolean = false,
+  onDiagnostics: (Boolean) -> Unit = {},
+  onReportBug: () -> Unit = {},
 ) {
   val systemDark = isSystemInDarkTheme()
   val listState = rememberTransformingLazyColumnState()
@@ -149,6 +187,47 @@ internal fun SettingsContent(
           label = { Text(stringResource(mode.label)) },
         )
       }
+      item { Header(stringResource(R.string.settings_diagnostics), spec) }
+      item {
+        SwitchButton(
+          checked = diagnosticsEnabled,
+          onCheckedChange = onDiagnostics,
+          modifier =
+            Modifier.minimumVerticalContentPadding(
+                ButtonDefaults.minimumVerticalListContentPadding
+              )
+              .fillMaxWidth()
+              .transformedHeight(this, spec),
+          transformation = SurfaceTransformation(spec),
+          secondaryLabel = {
+            Text(
+              stringResource(R.string.settings_crash_logs_hint),
+              maxLines = 2,
+              overflow = TextOverflow.Ellipsis,
+            )
+          },
+          label = { Text(stringResource(R.string.settings_crash_logs)) },
+        )
+      }
+      item {
+        Button(
+          onClick = onReportBug,
+          modifier =
+            Modifier.minimumVerticalContentPadding(
+                ButtonDefaults.minimumVerticalListContentPadding
+              )
+              .fillMaxWidth()
+              .transformedHeight(this, spec),
+          transformation = SurfaceTransformation(spec),
+          secondaryLabel =
+            if (hasPendingCrash) {
+              { Text(stringResource(R.string.diagnostics_crash_saved)) }
+            } else {
+              null
+            },
+          label = { Text(stringResource(R.string.diagnostics_report_bug)) },
+        )
+      }
     }
   }
 }
@@ -184,6 +263,8 @@ private fun SettingsLightPreview() {
       onShutterKey = {},
       onTimer = {},
       onKeepScreenOn = {},
+      diagnosticsEnabled = true,
+      hasPendingCrash = true,
     )
   }
 }

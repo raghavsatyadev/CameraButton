@@ -18,8 +18,10 @@ profileinstaller = "1.4.1"
 uiautomator = "2.4.1"
 androidxJunit = "1.4.0-alpha04"
 androidxTestCore = "1.8.0-alpha04"
+localDiagnostics = "0.1.1"
 
 [libraries]
+diagnostics-core = { group = "com.github.raghavsatyadev.LocalDiagnostics", name = "diagnostics-core", version.ref = "localDiagnostics" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom-alpha", version.ref = "composeBom" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }

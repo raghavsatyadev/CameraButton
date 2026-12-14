@@ -51,6 +51,14 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
 
+    <!-- Diagnostics (opt-in, stored on the watch) -->
+    <string name="settings_diagnostics">Diagnostics</string>
+    <string name="settings_crash_logs">Save crash logs</string>
+    <string name="settings_crash_logs_hint">Stays on this watch</string>
+    <string name="diagnostics_report_bug">Report bug</string>
+    <string name="diagnostics_crash_saved">Includes last crash</string>
+    <string name="diagnostics_report_failed">Can\'t open link</string>
+
     <!-- Status screen -->
     <string name="status_permission_title">Allow Bluetooth</string>
     <string name="status_permission_body">Camera Button needs nearby devices access to act as a remote for your phone.</string>

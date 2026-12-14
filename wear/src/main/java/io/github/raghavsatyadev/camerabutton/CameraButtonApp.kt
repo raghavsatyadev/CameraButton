@@ -6,6 +6,9 @@ import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteService
 import io.github.raghavsatyadev.camerabutton.data.AgentSettingsDrop
 import io.github.raghavsatyadev.camerabutton.data.SettingsRepository
 import io.github.raghavsatyadev.camerabutton.data.SettingsTransfer
+import io.github.raghavsatyadev.diagnostics.AndroidDiagnosticsPlatform
+import io.github.raghavsatyadev.diagnostics.DiagnosticsConfig
+import io.github.raghavsatyadev.diagnostics.DiagnosticsManager
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 
@@ -18,6 +21,16 @@ class CameraButtonApp : Application() {
 
   override fun onCreate() {
     super.onCreate()
+    // Opt-in only, from Settings: nothing is captured or written until the user turns it on.
+    DiagnosticsManager.initialize(
+      DiagnosticsConfig(
+        appName = "Camera Button",
+        appVersion = BuildConfig.VERSION_NAME,
+        githubRepo = "raghavsatyadev/CameraButton",
+      ),
+      AndroidDiagnosticsPlatform(this),
+      promptOnFirstRun = false,
+    )
     val transfer = SettingsTransfer(settings)
     registerActivityLifecycleCallbacks(
       AgentSettingsDrop(this, scope, transfer::exportJson, transfer::importJson)
