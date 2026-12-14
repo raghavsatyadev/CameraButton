@@ -28,10 +28,18 @@ android {
     create("Prod") {
       dimension = "isPlayStoreVersion"
       applicationId = "io.github.raghavsatyadev.camerabutton"
+      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "false")
+    }
+    // The GitHub Releases APK: Prod's identity, plus the in-app updater.
+    create("Git") {
+      dimension = "isPlayStoreVersion"
+      applicationId = "io.github.raghavsatyadev.camerabutton"
+      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
     }
     create("Dev") {
       dimension = "isPlayStoreVersion"
       applicationId = "io.github.raghavsatyadev.camerabutton.debug"
+      buildConfigField("boolean", "SELF_UPDATE_ENABLED", "true")
     }
   }
 
@@ -56,16 +64,16 @@ android {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
   }
-  buildFeatures { compose = true }
+  buildFeatures {
+    buildConfig = true
+    compose = true
+  }
 }
 
 androidComponents {
   beforeVariants { variant ->
-    // Dev is debug only; Prod covers release plus the profile-generation clones of it.
-    if (
-      (variant.flavorName == "Dev" && variant.buildType != "debug") ||
-        (variant.flavorName == "Prod" && variant.buildType == "debug")
-    ) {
+    // Dev is debug only; Prod and Git cover release plus the profile-generation clones of it.
+    if ((variant.flavorName == "Dev") != (variant.buildType == "debug")) {
       variant.enable = false
     }
   }

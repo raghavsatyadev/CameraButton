@@ -22,10 +22,11 @@ android {
 
   targetProjectPath = ":wear"
 
-  // Mirror the app's flavors so variant matching works; only Prod has a release variant to profile.
+  // Mirror the app's flavors so variant matching works; Prod and Git have release variants.
   flavorDimensions += "isPlayStoreVersion"
   productFlavors {
     create("Prod") { dimension = "isPlayStoreVersion" }
+    create("Git") { dimension = "isPlayStoreVersion" }
     create("Dev") { dimension = "isPlayStoreVersion" }
   }
 

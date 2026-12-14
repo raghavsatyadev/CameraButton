@@ -40,6 +40,7 @@ import androidx.wear.compose.material3.FailureConfirmationDialog
 import androidx.wear.compose.material3.confirmationDialogCurvedText
 import androidx.wear.compose.navigation3.rememberSwipeDismissableSceneStrategy
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
+import io.github.raghavsatyadev.camerabutton.BuildConfig
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
 import io.github.raghavsatyadev.camerabutton.presentation.devices.DevicesScreen
@@ -48,6 +49,7 @@ import io.github.raghavsatyadev.camerabutton.presentation.settings.SettingsScree
 import io.github.raghavsatyadev.camerabutton.presentation.status.StatusScreen
 import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
 import io.github.raghavsatyadev.camerabutton.presentation.theme.animationsEnabled
+import io.github.raghavsatyadev.camerabutton.presentation.update.UpdatePrompt
 
 private sealed interface Route {
   data object Remote : Route
@@ -96,6 +98,9 @@ fun CameraButtonNav(viewModel: RemoteViewModel) {
     }
 
     ErrorConfirmationDialog(errorRes = error, onDismiss = { error = null })
+
+    // Constant false in ProdRelease, so R8 drops the whole updater there.
+    if (BuildConfig.SELF_UPDATE_ENABLED) UpdatePrompt()
   }
 }
 

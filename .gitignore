@@ -30,3 +30,8 @@ tmp/
 /.gemini/
 /tmp/
 # <<< agent-workflow project kit <<<
+
+# The debug source set manifest is source, not build output.
+!wear/src/debug/
+wear/src/debug/*
+!wear/src/debug/AndroidManifest.xml
