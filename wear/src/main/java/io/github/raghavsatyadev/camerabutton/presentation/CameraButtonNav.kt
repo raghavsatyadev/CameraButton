@@ -40,6 +40,7 @@ import androidx.wear.compose.material3.FailureConfirmationDialog
 import androidx.wear.compose.material3.confirmationDialogCurvedText
 import androidx.wear.compose.navigation3.rememberSwipeDismissableSceneStrategy
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
+import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.camerabutton.BuildConfig
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
@@ -48,7 +49,6 @@ import io.github.raghavsatyadev.camerabutton.presentation.remote.RemoteScreen
 import io.github.raghavsatyadev.camerabutton.presentation.settings.SettingsScreen
 import io.github.raghavsatyadev.camerabutton.presentation.status.StatusScreen
 import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
-import io.github.raghavsatyadev.camerabutton.presentation.theme.animationsEnabled
 import io.github.raghavsatyadev.camerabutton.presentation.update.UpdatePrompt
 
 private sealed interface Route {

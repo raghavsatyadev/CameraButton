@@ -2,13 +2,15 @@ package io.github.raghavsatyadev.camerabutton.baselineprofile
 
 import android.view.KeyEvent
 import androidx.benchmark.macro.MacrobenchmarkScope
-import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import io.github.raghavsatyadev.appkit.benchmark.BenchmarkEnvironment
+import io.github.raghavsatyadev.appkit.benchmark.shell
+import io.github.raghavsatyadev.appkit.benchmark.startAndWait
 
 internal const val TARGET_APP_ID = "io.github.raghavsatyadev.camerabutton"
 
@@ -28,8 +30,7 @@ private val FIRST_SCREEN_TEXTS =
 
 /** The app under test; the Gradle module passes the real id of the built variant. */
 internal fun benchmarkTargetPackageName(): String =
-  InstrumentationRegistry.getArguments().getString("targetAppId")?.takeIf { it.isNotBlank() }
-    ?: TARGET_APP_ID
+  BenchmarkEnvironment.targetPackage(TARGET_APP_ID).ifBlank { TARGET_APP_ID }
 
 /**
  * Lets the app reach its remote screen where it can. Nothing here fakes app state: on a watch with
@@ -41,13 +42,15 @@ internal fun MacrobenchmarkScope.grantRuntimePermissions() {
       "android.permission.BLUETOOTH_ADVERTISE",
       "android.permission.POST_NOTIFICATIONS",
     )
-    .forEach { device.executeShellCommand("pm grant $packageName $it") }
+    // Lenient on purpose: a watch without a HID stack has nothing to grant (AppKit's
+    // grantPermissions would throw).
+    .forEach { shell("pm grant $packageName $it") }
 }
 
 /** Cold start from the launcher icon, then wait until some first screen is drawn. */
 internal fun MacrobenchmarkScope.coldStart() {
   pressHome()
-  startActivityAndWait()
+  startAndWait()
   waitForFirstScreen()
 }
 

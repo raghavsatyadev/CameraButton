@@ -1,84 +1,63 @@
 package io.github.raghavsatyadev.camerabutton.presentation.update
 
-import android.content.ActivityNotFoundException
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.lifecycle.compose.LifecycleResumeEffect
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.material3.AlertDialog
 import androidx.wear.compose.material3.AlertDialogDefaults
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
+import io.github.raghavsatyadev.appkit.updater.AppUpdateState
+import io.github.raghavsatyadev.appkit.updater.AppUpdates
+import io.github.raghavsatyadev.camerabutton.CameraButtonApp
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
-import io.github.raghavsatyadev.camerabutton.update.SelfUpdater
 
 /** Checks GitHub for a newer release and walks the user through installing it. */
 @Composable
-fun UpdatePrompt(viewModel: UpdateViewModel = viewModel()) {
-  val context = LocalContext.current
-  val apk = viewModel.apk
-
-  // Only a resumed activity may open the installer.
-  LifecycleResumeEffect(apk) {
-    if (apk != null) {
-      try {
-        context.startActivity(SelfUpdater.installIntent(context, apk))
-        viewModel.dismiss()
-      } catch (_: ActivityNotFoundException) {
-        viewModel.installFailed()
-      }
-    }
-    onPauseOrDispose {}
-  }
-
-  UpdateDialog(
-    version = viewModel.update?.version,
-    phase = viewModel.phase,
-    onConfirm = {
-      var askedPermission = false
-      if (!context.packageManager.canRequestPackageInstalls()) {
-        // Some watches have no such screen; the installer then does the asking.
-        try {
-          context.startActivity(SelfUpdater.allowInstallsIntent(context))
-          askedPermission = true
-        } catch (_: ActivityNotFoundException) {}
-      }
-      if (!askedPermission) viewModel.download()
-    },
-    onDismiss = viewModel::dismiss,
-  )
+fun UpdatePrompt(
+  updates: AppUpdates = (LocalContext.current.applicationContext as CameraButtonApp).updates
+) {
+  if (!updates.isEnabled) return
+  LaunchedEffect(updates) { updates.check(manual = false) }
+  val state by updates.state.collectAsStateWithLifecycle()
+  UpdateDialog(state = state, onConfirm = updates::install, onDismiss = updates::dismiss)
 }
 
-/** Offers [version]; hidden while it is null. */
+/** Wear dialog for the [AppUpdateState]s that need the user; hidden for the rest. */
 @Composable
-internal fun UpdateDialog(
-  version: String?,
-  phase: UpdatePhase,
-  onConfirm: () -> Unit,
-  onDismiss: () -> Unit,
-) {
+internal fun UpdateDialog(state: AppUpdateState, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+  val version =
+    when (state) {
+      is AppUpdateState.Available -> state.version
+      is AppUpdateState.Downloading -> state.version
+      is AppUpdateState.NeedsPermission -> state.version
+      else -> null
+    }
+  val failed = state is AppUpdateState.Failed
   // Keep the last version so the title does not blank out while the dialog fades away.
   val lastVersion = remember { mutableStateOf(version) }
   SideEffect { if (version != null) lastVersion.value = version }
-  val shown = version ?: lastVersion.value
   val body =
-    when (phase) {
-      UpdatePhase.AVAILABLE -> R.string.update_body
-      UpdatePhase.DOWNLOADING -> R.string.update_downloading
-      UpdatePhase.FAILED -> R.string.update_failed
+    when (state) {
+      is AppUpdateState.Downloading -> R.string.update_downloading
+      is AppUpdateState.Failed -> R.string.update_failed
+      else -> R.string.update_body
     }
   AlertDialog(
-    visible = version != null,
+    visible = version != null || (failed && lastVersion.value != null),
     onDismissRequest = onDismiss,
-    title = { Text(stringResource(R.string.update_title, shown.orEmpty())) },
+    title = { Text(stringResource(R.string.update_title, (version ?: lastVersion.value).orEmpty())) },
     text = { Text(stringResource(body), textAlign = TextAlign.Center) },
+    // install() ignores taps while a download is running.
     confirmButton = { AlertDialogDefaults.ConfirmButton(onClick = onConfirm) },
     dismissButton = { AlertDialogDefaults.DismissButton(onClick = onDismiss) },
   )
@@ -89,7 +68,11 @@ internal fun UpdateDialog(
 @Composable
 private fun UpdateDialogPreview() {
   CameraButtonTheme {
-    UpdateDialog(version = "2.1.0", phase = UpdatePhase.AVAILABLE, onConfirm = {}, onDismiss = {})
+    UpdateDialog(
+      state = AppUpdateState.Available(version = "2.1.0", notes = ""),
+      onConfirm = {},
+      onDismiss = {},
+    )
   }
 }
 
@@ -97,6 +80,10 @@ private fun UpdateDialogPreview() {
 @Composable
 private fun UpdateDialogDownloadingPreview() {
   CameraButtonTheme(dark = false) {
-    UpdateDialog(version = "2.1.0", phase = UpdatePhase.DOWNLOADING, onConfirm = {}, onDismiss = {})
+    UpdateDialog(
+      state = AppUpdateState.Downloading(version = "2.1.0", progress = 0.4f),
+      onConfirm = {},
+      onDismiss = {},
+    )
   }
 }

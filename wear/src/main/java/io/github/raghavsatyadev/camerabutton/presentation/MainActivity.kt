@@ -6,17 +6,16 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import io.github.raghavsatyadev.appkit.theme.ThemeRevealHost
 import io.github.raghavsatyadev.camerabutton.CameraButtonApp
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
 import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
-import io.github.raghavsatyadev.camerabutton.presentation.theme.ThemeRevealHost
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -28,8 +27,10 @@ class MainActivity : ComponentActivity() {
     super.onCreate(savedInstanceState)
     setContent {
       val settings by viewModel.settings.collectAsStateWithLifecycle()
-      val dark = settings.themeMode.isDark(isSystemInDarkTheme())
-      ThemeRevealHost(themeKey = dark) { CameraButtonTheme(dark = dark) { CameraButtonNav(viewModel) } }
+      val mode = settings.themeMode
+      ThemeRevealHost(themeKey = mode) {
+        CameraButtonTheme(dark = mode.isDark) { CameraButtonNav(viewModel) }
+      }
     }
 
     // While a phone is connected the watch is a viewfinder companion: keep it awake if asked to.

@@ -69,4 +69,5 @@ dependencies {
   implementation(libs.androidx.test.core)
   implementation(libs.androidx.uiautomator)
   implementation(libs.androidx.benchmark.macro.junit4)
+  implementation(appkit.appkit.benchmark.support)
 }

@@ -109,7 +109,15 @@ dependencies {
   implementation(libs.androidx.core.splashscreen)
   implementation(libs.androidx.datastore.preferences)
   implementation(libs.androidx.profileinstaller)
-  implementation(libs.diagnostics.core)
+  implementation(appkit.appkit.diagnostics.core)
+  implementation(appkit.appkit.theme.reveal)
+  implementation(appkit.appkit.ui.motion)
+  implementation(appkit.appkit.updater.core)
+  implementation(appkit.appkit.settings.transfer)
+  // GitHub APK installer: Dev (debug-only) and Git (release-only) flavors, never Prod (Play
+  // policy). Flavor-level so the baseline-profile clones of GitRelease get it too.
+  "DevImplementation"(appkit.appkit.updater.android.installer)
+  "GitImplementation"(appkit.appkit.updater.android.installer)
   implementation(libs.androidx.wear.remote.interactions)
   "baselineProfile"(project(":baselineprofile"))
   testImplementation(libs.junit)

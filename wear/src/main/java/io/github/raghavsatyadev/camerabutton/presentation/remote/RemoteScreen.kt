@@ -7,7 +7,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -43,15 +42,15 @@ import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
+import io.github.raghavsatyadev.appkit.theme.rememberThemeRevealTrigger
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.bluetooth.Host
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
-import io.github.raghavsatyadev.camerabutton.data.ThemeMode
 import io.github.raghavsatyadev.camerabutton.presentation.Countdown
 import io.github.raghavsatyadev.camerabutton.presentation.RemoteViewModel
 import io.github.raghavsatyadev.camerabutton.presentation.ShotEvent
 import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
-import io.github.raghavsatyadev.camerabutton.presentation.theme.rememberThemeRevealTrigger
 
 @Composable
 fun RemoteScreen(viewModel: RemoteViewModel, onDevices: () -> Unit, onSettings: () -> Unit) {
@@ -59,7 +58,6 @@ fun RemoteScreen(viewModel: RemoteViewModel, onDevices: () -> Unit, onSettings: 
   val countdown by viewModel.countdown.collectAsStateWithLifecycle()
   val settings by viewModel.settings.collectAsStateWithLifecycle()
   val haptics = LocalHapticFeedback.current
-  val systemDark = isSystemInDarkTheme()
   val pulse = remember { Animatable(1f) }
 
   LaunchedEffect(Unit) {
@@ -87,10 +85,8 @@ fun RemoteScreen(viewModel: RemoteViewModel, onDevices: () -> Unit, onSettings: 
     onTimer = viewModel::cycleTimer,
     onDevices = onDevices,
     onSettings = onSettings,
-    darkTheme = settings.themeMode.isDark(systemDark),
-    onThemeToggle = { toDark ->
-      viewModel.setThemeMode(if (toDark) ThemeMode.DARK else ThemeMode.LIGHT)
-    },
+    darkTheme = settings.themeMode.isDark,
+    onThemeToggle = { toDark -> viewModel.setThemeMode(AppThemeMode.of(toDark)) },
   )
 }
 
@@ -340,7 +336,7 @@ private fun ThemeToggle(dark: Boolean, onToggle: (toDark: Boolean) -> Unit) {
   val reveal = rememberThemeRevealTrigger()
   val label = stringResource(if (dark) R.string.theme_light else R.string.theme_dark)
   FilledTonalIconButton(
-    onClick = { reveal.run(!dark) { onToggle(!dark) } },
+    onClick = { reveal.run(AppThemeMode.of(!dark)) { onToggle(!dark) } },
     shapes = IconButtonDefaults.animatedShapes(),
     colors =
       IconButtonDefaults.filledTonalIconButtonColors(

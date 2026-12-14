@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.camerabutton.bluetooth.ShutterKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -17,7 +18,7 @@ data class Settings(
   val timerSeconds: Int = 0,
   val keepScreenOn: Boolean = true,
   val lastHostAddress: String? = null,
-  val themeMode: ThemeMode = ThemeMode.DARK,
+  val themeMode: AppThemeMode = AppThemeMode.DARK,
 )
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -35,7 +36,7 @@ class SettingsRepository(context: Context) {
 
   suspend fun setKeepScreenOn(on: Boolean) = store.edit { it[KEEP_SCREEN_ON] = on }
 
-  suspend fun setThemeMode(mode: ThemeMode) = store.edit { it[THEME_MODE] = mode.name }
+  suspend fun setThemeMode(mode: AppThemeMode) = store.edit { it[THEME_MODE] = mode.toStorage() }
 
   suspend fun setLastHost(address: String) = store.edit { it[LAST_HOST] = address }
 
@@ -50,9 +51,8 @@ class SettingsRepository(context: Context) {
       timerSeconds = this[TIMER] ?: 0,
       keepScreenOn = this[KEEP_SCREEN_ON] ?: true,
       lastHostAddress = this[LAST_HOST],
-      themeMode =
-        this[THEME_MODE]?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } }
-          ?: ThemeMode.DARK,
+      // A stored "SYSTEM" from older builds falls back to dark.
+      themeMode = AppThemeMode.fromStorage(this[THEME_MODE]),
     )
 
   companion object {

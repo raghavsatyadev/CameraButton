@@ -1,8 +1,15 @@
 package io.github.raghavsatyadev.camerabutton.data
 
+import io.github.raghavsatyadev.appkit.settings.SettingsImportResult
+import io.github.raghavsatyadev.appkit.settings.SettingsTransferEnvelope
+import io.github.raghavsatyadev.appkit.settings.jsonFields
 import io.github.raghavsatyadev.camerabutton.bluetooth.ShutterKey
-import org.json.JSONArray
-import org.json.JSONObject
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
 
 /**
  * Every user setting as one JSON document, so an AI agent can read or set all of them at once. The
@@ -15,86 +22,81 @@ class SettingsTransfer(private val repository: SettingsRepository) {
 
   suspend fun exportJson(): String {
     val s = repository.current()
-    return JSONObject()
-      .put("\$schema", SCHEMA_URL)
-      .put("schemaVersion", SCHEMA_VERSION)
-      .put("app", APP_ID)
-      .put("shutterKey", s.shutterKey.name)
-      .put("timerSeconds", s.timerSeconds)
-      .put("keepScreenOn", s.keepScreenOn)
-      .put("lastHostAddress", s.lastHostAddress ?: JSONObject.NULL)
-      .toString(2)
+    val document =
+      ENVELOPE.wrap(
+        mapOf(
+          "shutterKey" to JsonPrimitive(s.shutterKey.name),
+          "timerSeconds" to JsonPrimitive(s.timerSeconds),
+          "keepScreenOn" to JsonPrimitive(s.keepScreenOn),
+          "lastHostAddress" to (s.lastHostAddress?.let(::JsonPrimitive) ?: JsonNull),
+        )
+      )
+    return PRETTY.encodeToString(JsonObject.serializer(), document)
   }
 
   /** Applies [text] and returns the result document as JSON. */
   suspend fun importJson(text: String): String {
-    val applied = mutableListOf<String>()
-    val errors = mutableListOf<String>()
     val root =
       try {
-        JSONObject(text)
+        Json.parseToJsonElement(text).jsonObject
       } catch (e: Exception) {
-        return result(listOf(), listOf(), listOf("Not a valid settings file: ${e.message}"))
+        return SettingsImportResult.failure("Not a valid settings file: ${e.message}").toJson()
       }
-    val ignored = root.keys().asSequence().filter { it !in KNOWN_KEYS }.toList()
-    val app = root.optString("app", APP_ID)
-    if (app != APP_ID) return result(listOf(), ignored, listOf("This file is for \"$app\""))
-
-    if (root.has("shutterKey")) {
-      val name = root.optString("shutterKey")
-      val key = ShutterKey.entries.firstOrNull { it.name == name }
-      if (key == null) errors += "shutterKey: must be one of ${ShutterKey.entries.map { it.name }}"
-      else repository.setShutterKey(key).also { applied += "shutterKey" }
+    ENVELOPE.checkApp(root)?.let { error ->
+      return SettingsImportResult.failure(error).toJson()
     }
-    if (root.has("timerSeconds")) {
-      val seconds = root.opt("timerSeconds") as? Int
-      if (seconds == null || seconds !in SettingsRepository.TIMER_CHOICES)
-        errors += "timerSeconds: must be one of ${SettingsRepository.TIMER_CHOICES}"
-      else repository.setTimerSeconds(seconds).also { applied += "timerSeconds" }
-    }
-    if (root.has("keepScreenOn")) {
-      val on = root.opt("keepScreenOn") as? Boolean
-      if (on == null) errors += "keepScreenOn: must be true or false"
-      else repository.setKeepScreenOn(on).also { applied += "keepScreenOn" }
-    }
-    if (root.has("lastHostAddress")) {
-      val address = root.opt("lastHostAddress")
-      if (address == JSONObject.NULL) {
-        repository.current().lastHostAddress?.let { repository.clearLastHost(it) }
-        applied += "lastHostAddress"
-      } else if (address is String && MAC.matches(address)) {
-        repository.setLastHost(address.uppercase())
-        applied += "lastHostAddress"
-      } else {
-        errors += "lastHostAddress: must be null or a Bluetooth address like AA:BB:CC:DD:EE:FF"
+    // Field savers are plain lambdas; the DataStore writes run afterwards, in order.
+    val writes = mutableListOf<suspend () -> Unit>()
+    val fields = jsonFields {
+      string("shutterKey", oneOf = ShutterKey.entries.map { it.name }) { name ->
+        writes += { repository.setShutterKey(ShutterKey.valueOf(name)) }
+      }
+      custom(
+        "timerSeconds",
+        expected = "one of ${SettingsRepository.TIMER_CHOICES}",
+        parse = { (it as? JsonPrimitive)?.takeIf { p -> !p.isString }?.intOrNull },
+        validate = {
+          if (it in SettingsRepository.TIMER_CHOICES) null
+          else "must be one of ${SettingsRepository.TIMER_CHOICES}"
+        },
+      ) { seconds ->
+        writes += { repository.setTimerSeconds(seconds) }
+      }
+      boolean("keepScreenOn") { on -> writes += { repository.setKeepScreenOn(on) } }
+      custom(
+        "lastHostAddress",
+        expected = "null or a Bluetooth address like AA:BB:CC:DD:EE:FF",
+        parse = {
+          when {
+            it is JsonNull -> CLEAR_HOST
+            it is JsonPrimitive && it.isString && MAC.matches(it.content) -> it.content.uppercase()
+            else -> null
+          }
+        },
+      ) { address ->
+        writes += {
+          if (address != CLEAR_HOST) repository.setLastHost(address)
+          else repository.current().lastHostAddress?.let { repository.clearLastHost(it) }
+        }
       }
     }
-    return result(applied, ignored, errors)
+    val result = SettingsImportResult.Builder()
+    fields.applyPatch(ENVELOPE.body(root), result)
+    writes.forEach { it() }
+    return result.build().toJson()
   }
 
-  private fun result(applied: List<String>, ignored: List<String>, errors: List<String>) =
-    JSONObject()
-      .put("ok", errors.isEmpty())
-      .put("applied", JSONArray(applied))
-      .put("ignored", JSONArray(ignored))
-      .put("errors", JSONArray(errors))
-      .toString(2)
-
   private companion object {
-    const val SCHEMA_VERSION = 1
-    const val APP_ID = "camerabutton"
-    const val SCHEMA_URL =
-      "https://raw.githubusercontent.com/raghavsatyadev/CameraButton/master/docs/settings.schema.json"
-    val KNOWN_KEYS =
-      setOf(
-        "\$schema",
-        "schemaVersion",
-        "app",
-        "shutterKey",
-        "timerSeconds",
-        "keepScreenOn",
-        "lastHostAddress",
+    val ENVELOPE =
+      SettingsTransferEnvelope(
+        appId = "camerabutton",
+        schemaUrl =
+          "https://raw.githubusercontent.com/raghavsatyadev/CameraButton/master/docs/" +
+            "settings.schema.json",
       )
+    val PRETTY = Json { prettyPrint = true }
+    /** Stands for a JSON `null` host: forget the last phone. */
+    const val CLEAR_HOST = ""
     val MAC = Regex("^[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}$")
   }
 }
