@@ -22,6 +22,8 @@
     <string name="timer_off">Timer off</string>
     <string name="timer_short">%1$ds</string>
     <string name="timer_seconds">%1$d seconds</string>
+    <string name="mode_solo_short">Solo</string>
+    <string name="mode_hands_free_short">Hands-free</string>
     <string name="status_connecting">Connecting to %1$s</string>
     <string name="status_starting">Starting…</string>
     <string name="status_choose_phone">Connect</string>
@@ -84,4 +86,72 @@
     <string name="channel_name">Remote connection</string>
     <string name="notification_title">Camera remote connected</string>
     <string name="notification_text">Connected to %1$s</string>
+
+    <!-- Settings additions -->
+    <string name="settings_connections">Connections</string>
+    <string name="settings_phones">Paired phones</string>
+    <string name="settings_phones_hint">Connect, pair or unpair</string>
+    <string name="settings_guide">Guide</string>
+    <string name="settings_setup_guide">Setup guide</string>
+    <string name="settings_setup_guide_hint">Replay style &amp; pairing steps</string>
+
+    <!-- Adaptive onboarding -->
+    <string name="onboarding_eyebrow_watch">Watch setup</string>
+    <string name="onboarding_style_title">How do you shoot?</string>
+    <string name="onboarding_style_subtitle">Tailors timer, key &amp; wake defaults.</string>
+    <string name="onboarding_style_solo_title">Quick Solo</string>
+    <string name="onboarding_style_solo_subtitle">Instant shutter tap, no countdown</string>
+    <string name="onboarding_style_solo_badge">Fastest</string>
+    <string name="onboarding_style_group_title">Group Timer</string>
+    <string name="onboarding_style_group_subtitle">3s, 5s or 10s delay before capture</string>
+    <string name="onboarding_style_handsfree_title">Hands-Free</string>
+    <string name="onboarding_style_handsfree_subtitle">Keep screen awake + side button fire</string>
+
+    <string name="onboarding_eyebrow_connect">Connect</string>
+    <string name="onboarding_bt_title">Link your phone</string>
+    <string name="onboarding_bt_subtitle">Allow Bluetooth and pair once over HID.</string>
+    <string name="onboarding_bt_item_title">Bluetooth remote</string>
+    <string name="onboarding_bt_item_ready">Ready for camera HID</string>
+    <string name="onboarding_bt_item_perm">Allow nearby devices to pair</string>
+    <string name="onboarding_bt_item_off">Bluetooth is turned off</string>
+    <string name="onboarding_bt_item_busy">Close other Bluetooth remote app</string>
+    <string name="onboarding_bt_item_unsupported">Watch HID profile unavailable</string>
+    <string name="onboarding_bt_item_starting">Starting Bluetooth remote…</string>
+    <string name="onboarding_pair_item_title">Pair phone</string>
+    <string name="onboarding_pair_item_connected">Connected to %1$s</string>
+    <string name="onboarding_pair_item_connecting">Connecting to %1$s…</string>
+    <string name="onboarding_pair_item_discoverable">Open phone Bluetooth &amp; pick this watch</string>
+    <string name="onboarding_pair_item_saved">Tap to connect %1$s</string>
+    <string name="onboarding_pair_item_idle">Make watch visible to pair</string>
+    <string name="onboarding_pair_action">Pair phone</string>
+    <string name="onboarding_connect_action">Connect</string>
+
+    <string name="onboarding_eyebrow_timer">Self-timer</string>
+    <string name="onboarding_timer_title">Default countdown</string>
+    <string name="onboarding_timer_subtitle">Change anytime from the shutter screen.</string>
+    <string name="onboarding_timer_popular">Popular</string>
+    <string name="onboarding_timer_3_hint">Quick pose before capture</string>
+    <string name="onboarding_timer_5_hint">Time to step into a group shot</string>
+    <string name="onboarding_timer_10_hint">Tripod &amp; wide group framing</string>
+
+    <string name="onboarding_eyebrow_key">Shutter key</string>
+    <string name="onboarding_key_title">Pick camera trigger</string>
+    <string name="onboarding_key_subtitle">Sent over Bluetooth when you tap.</string>
+    <string name="onboarding_key_default">Default</string>
+
+    <string name="onboarding_eyebrow_handsfree">Hands-free</string>
+    <string name="onboarding_handsfree_title">Ready on your wrist</string>
+    <string name="onboarding_handsfree_subtitle">Shoot without looking down at the watch.</string>
+    <string name="onboarding_handsfree_tip_1">Screen stays awake while connected</string>
+    <string name="onboarding_handsfree_tip_2">Press any side button to fire shutter</string>
+    <string name="onboarding_handsfree_tip_3">Haptic click confirms every photo</string>
+
+    <string name="onboarding_eyebrow_ready">All set</string>
+    <string name="onboarding_ready_title">Watch ready</string>
+    <string name="onboarding_ready_subtitle">Open your phone camera and tap the shutter.</string>
+    <string name="onboarding_ready_cta">Open Shutter</string>
+    <string name="onboarding_summary_style">Style</string>
+    <string name="onboarding_summary_phone">Phone</string>
+    <string name="onboarding_summary_key">Trigger</string>
+    <string name="onboarding_summary_pair_later">Pair anytime from top pill</string>
 </resources>

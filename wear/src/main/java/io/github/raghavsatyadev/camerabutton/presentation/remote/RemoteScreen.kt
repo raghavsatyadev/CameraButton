@@ -6,8 +6,10 @@ import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,13 +18,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -42,11 +46,10 @@ import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
-import io.github.raghavsatyadev.appkit.theme.AppThemeMode
-import io.github.raghavsatyadev.appkit.theme.rememberThemeRevealTrigger
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.bluetooth.Host
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
+import io.github.raghavsatyadev.camerabutton.data.ShootingStyle
 import io.github.raghavsatyadev.camerabutton.presentation.Countdown
 import io.github.raghavsatyadev.camerabutton.presentation.RemoteViewModel
 import io.github.raghavsatyadev.camerabutton.presentation.ShotEvent
@@ -80,53 +83,50 @@ fun RemoteScreen(viewModel: RemoteViewModel, onDevices: () -> Unit, onSettings: 
     state = state,
     countdown = countdown,
     timerSeconds = settings.timerSeconds,
+    shootingStyle = settings.shootingStyle,
     pulse = pulse,
     onShoot = viewModel::shoot,
     onTimer = viewModel::cycleTimer,
     onDevices = onDevices,
     onSettings = onSettings,
-    darkTheme = settings.themeMode.isDark,
-    onThemeToggle = { toDark -> viewModel.setThemeMode(AppThemeMode.of(toDark)) },
   )
 }
 
-/** Phone chip and theme toggle on top, the shutter in the middle, timer and settings along the bottom curve. */
+/**
+ * Hero-first Wear OS home screen: subtle live phone pill on top, one unmistakable giant shutter
+ * button in the center, and a compact mode/timer pill + Settings button along the bottom curve.
+ */
 @Composable
 internal fun RemoteContent(
   state: RemoteState,
   countdown: Countdown?,
   timerSeconds: Int,
+  shootingStyle: ShootingStyle = ShootingStyle.QUICK_SOLO,
   pulse: Animatable<Float, AnimationVector1D>,
   onShoot: () -> Unit,
   onTimer: () -> Unit,
   onDevices: () -> Unit,
   onSettings: () -> Unit,
-  darkTheme: Boolean = true,
-  onThemeToggle: (toDark: Boolean) -> Unit = {},
 ) {
-  // Non-scrolling three-band Column sized inside round-watch chords so controls never touch or clip.
   ScreenScaffold { contentPadding ->
     BoxWithConstraints(Modifier.fillMaxSize().padding(contentPadding)) {
       val screenWidth = maxWidth
-      val bottomButtonSize = if (maxHeight < 165.dp) 38.dp else 42.dp
-      val bottomIconSize = if (maxHeight < 165.dp) 18.dp else 20.dp
+      val bottomButtonSize = if (maxHeight < 165.dp) 34.dp else 38.dp
+      val bottomIconSize = if (maxHeight < 165.dp) 16.dp else 18.dp
       Column(
         modifier = Modifier.fillMaxSize().padding(top = 2.dp, bottom = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
-        Row(
-          modifier = Modifier.width(screenWidth * 0.73f),
-          horizontalArrangement = Arrangement.spacedBy(5.dp),
-          verticalAlignment = Alignment.CenterVertically,
-        ) {
-          StatusChip(state = state, onClick = onDevices, modifier = Modifier.weight(1f))
-          ThemeToggle(dark = darkTheme, onToggle = onThemeToggle)
-        }
+        StatusChip(
+          state = state,
+          onClick = onDevices,
+          modifier = Modifier.widthIn(max = screenWidth * 0.68f),
+        )
         BoxWithConstraints(
-          modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 4.dp),
+          modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 2.dp),
           contentAlignment = Alignment.Center,
         ) {
-          val shutterSize = minOf(maxWidth * 0.50f, maxHeight).coerceAtLeast(56.dp)
+          val shutterSize = minOf(maxWidth * 0.64f, maxHeight).coerceAtLeast(72.dp)
           ShutterButton(
             enabled = state is RemoteState.Connected,
             countdown = countdown,
@@ -136,61 +136,16 @@ internal fun RemoteContent(
           )
         }
         Row(
-          horizontalArrangement = Arrangement.spacedBy(screenWidth * 0.14f),
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          val timerActive = timerSeconds > 0
-          // Press sinks on a spring; switching the timer on or off springs the colours across. The scales
-          // are read only inside graphicsLayer, so a press never recomposes this screen frame by frame.
-          val timerInteraction = remember { MutableInteractionSource() }
-          val timerScale = rememberPressScale(timerInteraction, pressedScale = 0.88f)
+          ModeTimerPill(
+            timerSeconds = timerSeconds,
+            shootingStyle = shootingStyle,
+            onClick = onTimer,
+          )
           val settingsInteraction = remember { MutableInteractionSource() }
           val settingsScale = rememberPressScale(settingsInteraction, pressedScale = 0.88f)
-          val colorSpring = spring<Color>(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)
-          val timerContainer by
-            animateColorAsState(
-              targetValue =
-                if (timerActive) MaterialTheme.colorScheme.surfaceContainerHigh
-                else MaterialTheme.colorScheme.surfaceContainerLow,
-              animationSpec = colorSpring,
-              label = "timerContainer",
-            )
-          val timerContent by
-            animateColorAsState(
-              targetValue =
-                if (timerActive) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-              animationSpec = colorSpring,
-              label = "timerContent",
-            )
-          FilledTonalIconButton(
-            onClick = onTimer,
-            interactionSource = timerInteraction,
-            shapes = IconButtonDefaults.animatedShapes(),
-            colors =
-              IconButtonDefaults.filledTonalIconButtonColors(
-                containerColor = timerContainer,
-                contentColor = timerContent,
-              ),
-            modifier =
-              Modifier.size(bottomButtonSize).graphicsLayer {
-                scaleX = timerScale.value
-                scaleY = timerScale.value
-              },
-          ) {
-            if (!timerActive) {
-              Icon(
-                painter = painterResource(R.drawable.ic_timer),
-                contentDescription = stringResource(R.string.timer_off),
-                modifier = Modifier.size(bottomIconSize),
-              )
-            } else {
-              Text(
-                text = stringResource(R.string.timer_short, timerSeconds),
-                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
-              )
-            }
-          }
           FilledTonalIconButton(
             onClick = onSettings,
             interactionSource = settingsInteraction,
@@ -302,7 +257,7 @@ private fun StatusChip(state: RemoteState, onClick: () -> Unit, modifier: Modifi
   CompactButton(
     onClick = onClick,
     modifier = modifier,
-    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp),
     colors =
       if (connected)
         ButtonDefaults.filledTonalButtonColors(
@@ -313,11 +268,20 @@ private fun StatusChip(state: RemoteState, onClick: () -> Unit, modifier: Modifi
       else ButtonDefaults.outlinedButtonColors(),
     border = if (connected) null else ButtonDefaults.outlinedButtonBorder(enabled = true),
     icon = {
-      Icon(
-        painter = painterResource(if (connected) R.drawable.ic_phone else R.drawable.ic_bluetooth),
-        contentDescription = null,
-        modifier = Modifier.size(16.dp),
-      )
+      if (connected) {
+        Box(
+          modifier =
+            Modifier.size(7.dp)
+              .clip(CircleShape)
+              .background(MaterialTheme.colorScheme.primary)
+        )
+      } else {
+        Icon(
+          painter = painterResource(R.drawable.ic_bluetooth),
+          contentDescription = null,
+          modifier = Modifier.size(14.dp),
+        )
+      }
     },
     label = {
       Text(
@@ -330,25 +294,59 @@ private fun StatusChip(state: RemoteState, onClick: () -> Unit, modifier: Modifi
   )
 }
 
-/** Sun while dark, moon while light; one tap flips Light <-> Dark, revealed from the button. */
+/** Compact pill showing active timer (`3s`/`5s`/`10s`) or chosen shooting style; tap cycles timer. */
 @Composable
-private fun ThemeToggle(dark: Boolean, onToggle: (toDark: Boolean) -> Unit) {
-  val reveal = rememberThemeRevealTrigger()
-  val label = stringResource(if (dark) R.string.theme_light else R.string.theme_dark)
-  FilledTonalIconButton(
-    onClick = { reveal.run(AppThemeMode.of(!dark)) { onToggle(!dark) } },
-    shapes = IconButtonDefaults.animatedShapes(),
-    colors =
-      IconButtonDefaults.filledTonalIconButtonColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-      ),
-    modifier = Modifier.size(32.dp).then(reveal.modifier),
-  ) {
-    Icon(
-      painter = painterResource(if (dark) R.drawable.ic_light_mode else R.drawable.ic_dark_mode),
-      contentDescription = label,
-      modifier = Modifier.size(17.dp),
+private fun ModeTimerPill(
+  timerSeconds: Int,
+  shootingStyle: ShootingStyle,
+  onClick: () -> Unit,
+) {
+  val timerActive = timerSeconds > 0
+  val colorSpring = spring<Color>(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)
+  val container by
+    animateColorAsState(
+      targetValue =
+        if (timerActive) MaterialTheme.colorScheme.surfaceContainerHigh
+        else MaterialTheme.colorScheme.surfaceContainerLow,
+      animationSpec = colorSpring,
+      label = "modePillContainer",
     )
-  }
+  val content by
+    animateColorAsState(
+      targetValue =
+        if (timerActive) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.onSurfaceVariant,
+      animationSpec = colorSpring,
+      label = "modePillContent",
+    )
+  val label =
+    when {
+      timerActive -> stringResource(R.string.timer_short, timerSeconds)
+      shootingStyle == ShootingStyle.HANDS_FREE -> stringResource(R.string.mode_hands_free_short)
+      else -> stringResource(R.string.mode_solo_short)
+    }
+  CompactButton(
+    onClick = onClick,
+    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+    colors =
+      ButtonDefaults.filledTonalButtonColors(
+        containerColor = container,
+        contentColor = content,
+        iconColor = content,
+      ),
+    icon = {
+      Icon(
+        painter = painterResource(R.drawable.ic_timer),
+        contentDescription = stringResource(R.string.settings_timer),
+        modifier = Modifier.size(15.dp),
+      )
+    },
+    label = {
+      Text(
+        text = label,
+        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+        maxLines = 1,
+      )
+    },
+  )
 }

@@ -45,6 +45,7 @@ import io.github.raghavsatyadev.camerabutton.BuildConfig
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
 import io.github.raghavsatyadev.camerabutton.presentation.devices.DevicesScreen
+import io.github.raghavsatyadev.camerabutton.presentation.onboarding.CameraOnboardingScreen
 import io.github.raghavsatyadev.camerabutton.presentation.remote.RemoteScreen
 import io.github.raghavsatyadev.camerabutton.presentation.settings.SettingsScreen
 import io.github.raghavsatyadev.camerabutton.presentation.status.StatusScreen
@@ -57,20 +58,25 @@ private sealed interface Route {
   data object Devices : Route
 
   data object Settings : Route
+
+  data object Onboarding : Route
 }
 
 /**
- * The app's single AppScaffold: a blocking status screen, or the remote and its two sub-screens.
+ * The app's single AppScaffold: first-launch adaptive onboarding, a blocking status screen when
+ * Bluetooth prerequisites are missing, or the hero shutter remote and its sub-screens.
  */
 @Composable
 fun CameraButtonNav(viewModel: RemoteViewModel) {
   val state by viewModel.state.collectAsStateWithLifecycle()
+  val settings by viewModel.settings.collectAsStateWithLifecycle()
+  val settingsLoaded by viewModel.settingsLoaded.collectAsStateWithLifecycle()
   val backStack = remember { mutableStateListOf<Route>(Route.Remote) }
   var error by remember { mutableStateOf<Int?>(null) }
 
-  // Time to full display: once the Bluetooth remote has left Starting (it always falls back to
-  // Unsupported after a timeout), the first real screen is up.
-  ReportDrawnWhen { state != RemoteState.Starting }
+  // Time to full display: once settings are read and the Bluetooth remote has left Starting,
+  // the first real screen is up.
+  ReportDrawnWhen { settingsLoaded && state != RemoteState.Starting }
 
   LaunchedEffect(Unit) { viewModel.messages.collect { error = it } }
   // Picking a phone on the devices screen returns to the shutter as soon as it connects.
@@ -81,20 +87,37 @@ fun CameraButtonNav(viewModel: RemoteViewModel) {
   }
 
   val animate = animationsEnabled()
+  val showInitialOnboarding = settingsLoaded && !settings.onboardingCompleted
 
   AppScaffold {
-    // The blocking status screens and the remote cross-fade instead of swapping at once.
-    AnimatedContent(
-      targetState = state,
-      transitionSpec = {
-        if (animate) fadeIn(tween(220, delayMillis = 60)) togetherWith fadeOut(tween(120))
-        else noTransition()
-      },
-      contentKey = { if (it.isBlocking()) it else REMOTE_CONTENT },
-      label = "status or remote",
-    ) { shown ->
-      if (shown.isBlocking()) StatusScreen(state = shown, onRetry = viewModel::refresh)
-      else RemoteNavDisplay(viewModel, backStack, animate)
+    when {
+      !settingsLoaded -> Unit
+      showInitialOnboarding ->
+        CameraOnboardingScreen(
+          viewModel = viewModel,
+          onFinished = {
+            backStack.clear()
+            backStack.add(Route.Remote)
+          },
+          onSkip = {
+            backStack.clear()
+            backStack.add(Route.Remote)
+          },
+        )
+      else ->
+        // The blocking status screens and the remote cross-fade instead of swapping at once.
+        AnimatedContent(
+          targetState = state,
+          transitionSpec = {
+            if (animate) fadeIn(tween(220, delayMillis = 60)) togetherWith fadeOut(tween(120))
+            else noTransition()
+          },
+          contentKey = { if (it.isBlocking()) it else REMOTE_CONTENT },
+          label = "status or remote",
+        ) { shown ->
+          if (shown.isBlocking()) StatusScreen(state = shown, onRetry = viewModel::refresh)
+          else RemoteNavDisplay(viewModel, backStack, animate)
+        }
     }
 
     ErrorConfirmationDialog(errorRes = error, onDismiss = { error = null })
@@ -194,7 +217,23 @@ private fun RemoteNavDisplay(
             )
           }
           entry<Route.Devices>(metadata = motionMetadata) { DevicesScreen(viewModel) }
-          entry<Route.Settings>(metadata = motionMetadata) { SettingsScreen(viewModel) }
+          entry<Route.Settings>(metadata = motionMetadata) {
+            SettingsScreen(
+              viewModel = viewModel,
+              onDevices = { backStack.add(Route.Devices) },
+              onSetupGuide = { backStack.add(Route.Onboarding) },
+            )
+          }
+          entry<Route.Onboarding>(metadata = motionMetadata) {
+            CameraOnboardingScreen(
+              viewModel = viewModel,
+              onFinished = {
+                backStack.clear()
+                backStack.add(Route.Remote)
+              },
+              onSkip = onBack,
+            )
+          }
         },
     )
   val sceneState =

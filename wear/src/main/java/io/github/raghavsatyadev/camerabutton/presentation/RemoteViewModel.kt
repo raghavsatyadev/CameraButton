@@ -9,6 +9,7 @@ import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
 import io.github.raghavsatyadev.camerabutton.bluetooth.ShutterKey
 import io.github.raghavsatyadev.camerabutton.data.Settings
 import io.github.raghavsatyadev.camerabutton.data.SettingsRepository
+import io.github.raghavsatyadev.camerabutton.data.ShootingStyle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -39,8 +41,13 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
   val state: StateFlow<RemoteState> = remote.state
   val hosts = remote.hosts
   val messages = remote.messages
+  private val _settingsLoaded = MutableStateFlow(false)
+  val settingsLoaded: StateFlow<Boolean> = _settingsLoaded.asStateFlow()
+
   val settings: StateFlow<Settings> =
-    repository.settings.stateIn(viewModelScope, SharingStarted.Eagerly, Settings())
+    repository.settings
+      .onEach { _settingsLoaded.value = true }
+      .stateIn(viewModelScope, SharingStarted.Eagerly, Settings())
 
   private val _countdown = MutableStateFlow<Countdown?>(null)
   val countdown: StateFlow<Countdown?> = _countdown.asStateFlow()
@@ -87,6 +94,23 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
   fun setKeepScreenOn(on: Boolean) = viewModelScope.launch { repository.setKeepScreenOn(on) }
 
   fun setThemeMode(mode: AppThemeMode) = viewModelScope.launch { repository.setThemeMode(mode) }
+
+  fun completeOnboarding(
+    style: ShootingStyle,
+    timerSeconds: Int,
+    shutterKey: ShutterKey,
+    keepScreenOn: Boolean,
+  ) =
+    viewModelScope.launch {
+      repository.completeOnboarding(
+        style = style,
+        timerSeconds = timerSeconds,
+        shutterKey = shutterKey,
+        keepScreenOn = keepScreenOn,
+      )
+    }
+
+  fun skipOnboarding() = viewModelScope.launch { repository.setOnboardingCompleted(true) }
 
   fun connect(address: String) = remote.connect(address)
 

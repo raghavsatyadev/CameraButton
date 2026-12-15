@@ -13,12 +13,26 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
+/** Primary shooting style chosen during onboarding; tunes default timer and wake behaviour. */
+enum class ShootingStyle(val storageId: String) {
+  QUICK_SOLO("quick_solo"),
+  GROUP_TIMER("group_timer"),
+  HANDS_FREE("hands_free");
+
+  companion object {
+    fun fromStorage(raw: String?): ShootingStyle =
+      entries.firstOrNull { it.storageId == raw || it.name == raw } ?: QUICK_SOLO
+  }
+}
+
 data class Settings(
   val shutterKey: ShutterKey = ShutterKey.VOLUME_UP,
   val timerSeconds: Int = 0,
   val keepScreenOn: Boolean = true,
   val lastHostAddress: String? = null,
   val themeMode: AppThemeMode = AppThemeMode.DARK,
+  val onboardingCompleted: Boolean = false,
+  val shootingStyle: ShootingStyle = ShootingStyle.QUICK_SOLO,
 )
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -40,6 +54,23 @@ class SettingsRepository(context: Context) {
 
   suspend fun setLastHost(address: String) = store.edit { it[LAST_HOST] = address }
 
+  suspend fun completeOnboarding(
+    style: ShootingStyle,
+    timerSeconds: Int,
+    shutterKey: ShutterKey,
+    keepScreenOn: Boolean,
+  ) =
+    store.edit {
+      it[ONBOARDING_COMPLETED] = true
+      it[SHOOTING_STYLE] = style.storageId
+      it[TIMER] = timerSeconds
+      it[SHUTTER_KEY] = shutterKey.name
+      it[KEEP_SCREEN_ON] = keepScreenOn
+    }
+
+  suspend fun setOnboardingCompleted(completed: Boolean) =
+    store.edit { it[ONBOARDING_COMPLETED] = completed }
+
   /** Forgets the last phone if it was [address]. */
   suspend fun clearLastHost(address: String) =
     store.edit { if (it[LAST_HOST] == address) it.remove(LAST_HOST) }
@@ -53,6 +84,8 @@ class SettingsRepository(context: Context) {
       lastHostAddress = this[LAST_HOST],
       // A stored "SYSTEM" from older builds falls back to dark.
       themeMode = AppThemeMode.fromStorage(this[THEME_MODE]),
+      onboardingCompleted = this[ONBOARDING_COMPLETED] ?: false,
+      shootingStyle = ShootingStyle.fromStorage(this[SHOOTING_STYLE]),
     )
 
   companion object {
@@ -64,5 +97,7 @@ class SettingsRepository(context: Context) {
     private val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
     private val LAST_HOST = stringPreferencesKey("last_host")
     private val THEME_MODE = stringPreferencesKey("theme_mode")
+    private val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+    private val SHOOTING_STYLE = stringPreferencesKey("shooting_style")
   }
 }

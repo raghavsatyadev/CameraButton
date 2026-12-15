@@ -111,6 +111,7 @@ dependencies {
   implementation(appkit.androidx.datastore.preferences)
   implementation(appkit.androidx.profileinstaller)
   implementation(appkit.appkit.diagnostics.core)
+  implementation(appkit.appkit.onboarding)
   implementation(appkit.appkit.theme.reveal)
   implementation(appkit.appkit.ui.motion)
   implementation(appkit.appkit.updater.core)

@@ -40,12 +40,18 @@ import io.github.raghavsatyadev.camerabutton.presentation.RemoteViewModel
 import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
 
 @Composable
-fun SettingsScreen(viewModel: RemoteViewModel) {
+fun SettingsScreen(
+  viewModel: RemoteViewModel,
+  onDevices: () -> Unit = {},
+  onSetupGuide: () -> Unit = {},
+) {
   val settings by viewModel.settings.collectAsStateWithLifecycle()
   val diagnostics by DiagnosticsManager.state.collectAsStateWithLifecycle()
   var reportError by remember { mutableStateOf<Int?>(null) }
   SettingsContent(
     settings = settings,
+    onDevices = onDevices,
+    onSetupGuide = onSetupGuide,
     onShutterKey = viewModel::setShutterKey,
     onTimer = viewModel::setTimer,
     onKeepScreenOn = viewModel::setKeepScreenOn,
@@ -84,6 +90,8 @@ internal fun SettingsContent(
   onShutterKey: (ShutterKey) -> Unit,
   onTimer: (Int) -> Unit,
   onKeepScreenOn: (Boolean) -> Unit,
+  onDevices: () -> Unit = {},
+  onSetupGuide: () -> Unit = {},
   onThemeMode: (AppThemeMode) -> Unit = {},
   diagnosticsEnabled: Boolean = false,
   hasPendingCrash: Boolean = false,
@@ -95,6 +103,21 @@ internal fun SettingsContent(
 
   ScreenScaffold(scrollState = listState) { contentPadding ->
     TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
+      item { Header(stringResource(R.string.settings_connections), spec) }
+      item {
+        Button(
+          onClick = onDevices,
+          modifier =
+            Modifier.minimumVerticalContentPadding(
+                ButtonDefaults.minimumVerticalListContentPadding
+              )
+              .fillMaxWidth()
+              .transformedHeight(this, spec),
+          transformation = SurfaceTransformation(spec),
+          secondaryLabel = { Text(stringResource(R.string.settings_phones_hint)) },
+          label = { Text(stringResource(R.string.settings_phones)) },
+        )
+      }
       item { Header(stringResource(R.string.settings_shutter_key), spec) }
       items(count = ShutterKey.entries.size) { index ->
         val key = ShutterKey.entries[index]
@@ -185,6 +208,21 @@ internal fun SettingsContent(
             Text(stringResource(if (dark) R.string.theme_dark else R.string.theme_light))
           },
           label = { Text(stringResource(R.string.settings_dark_theme)) },
+        )
+      }
+      item { Header(stringResource(R.string.settings_guide), spec) }
+      item {
+        Button(
+          onClick = onSetupGuide,
+          modifier =
+            Modifier.minimumVerticalContentPadding(
+                ButtonDefaults.minimumVerticalListContentPadding
+              )
+              .fillMaxWidth()
+              .transformedHeight(this, spec),
+          transformation = SurfaceTransformation(spec),
+          secondaryLabel = { Text(stringResource(R.string.settings_setup_guide_hint)) },
+          label = { Text(stringResource(R.string.settings_setup_guide)) },
         )
       }
       item { Header(stringResource(R.string.settings_diagnostics), spec) }
