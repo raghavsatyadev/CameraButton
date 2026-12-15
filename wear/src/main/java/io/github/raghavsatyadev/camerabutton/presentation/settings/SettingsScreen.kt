@@ -103,6 +103,31 @@ internal fun SettingsContent(
 
   ScreenScaffold(scrollState = listState) { contentPadding ->
     TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
+      item { Header(stringResource(R.string.settings_theme), spec) }
+      item {
+        // One Light/Dark switch; the new colours are uncovered with a circle from the switch.
+        val reveal = rememberThemeRevealTrigger()
+        val dark = settings.themeMode.isDark
+        SwitchButton(
+          checked = dark,
+          onCheckedChange = { toDark ->
+            val mode = AppThemeMode.of(toDark)
+            reveal.run(mode) { onThemeMode(mode) }
+          },
+          modifier =
+            Modifier.minimumVerticalContentPadding(
+                ButtonDefaults.minimumVerticalListContentPadding
+              )
+              .fillMaxWidth()
+              .transformedHeight(this, spec)
+              .then(reveal.modifier),
+          transformation = SurfaceTransformation(spec),
+          secondaryLabel = {
+            Text(stringResource(if (dark) R.string.theme_dark else R.string.theme_light))
+          },
+          label = { Text(stringResource(R.string.settings_dark_theme)) },
+        )
+      }
       item { Header(stringResource(R.string.settings_connections), spec) }
       item {
         Button(
@@ -183,31 +208,6 @@ internal fun SettingsContent(
             )
           },
           label = { Text(stringResource(R.string.settings_keep_screen_on)) },
-        )
-      }
-      item { Header(stringResource(R.string.settings_theme), spec) }
-      item {
-        // One Light/Dark switch; the new colours are uncovered with a circle from the switch.
-        val reveal = rememberThemeRevealTrigger()
-        val dark = settings.themeMode.isDark
-        SwitchButton(
-          checked = dark,
-          onCheckedChange = { toDark ->
-            val mode = AppThemeMode.of(toDark)
-            reveal.run(mode) { onThemeMode(mode) }
-          },
-          modifier =
-            Modifier.minimumVerticalContentPadding(
-                ButtonDefaults.minimumVerticalListContentPadding
-              )
-              .fillMaxWidth()
-              .transformedHeight(this, spec)
-              .then(reveal.modifier),
-          transformation = SurfaceTransformation(spec),
-          secondaryLabel = {
-            Text(stringResource(if (dark) R.string.theme_dark else R.string.theme_light))
-          },
-          label = { Text(stringResource(R.string.settings_dark_theme)) },
         )
       }
       item { Header(stringResource(R.string.settings_guide), spec) }

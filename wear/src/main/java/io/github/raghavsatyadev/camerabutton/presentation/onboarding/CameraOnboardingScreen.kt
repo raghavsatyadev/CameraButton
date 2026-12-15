@@ -7,10 +7,6 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,14 +14,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.wear.compose.material3.MaterialTheme as WearMaterialTheme
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
-import io.github.raghavsatyadev.appkit.onboarding.CompactOnboardingScaffold
 import io.github.raghavsatyadev.appkit.onboarding.DeviceLinkGraphic
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingAnswers
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingIcons
@@ -416,14 +408,7 @@ internal fun CameraOnboardingContent(
     }
 
   CameraOnboardingM3Theme(darkTheme = settings.themeMode.isDark) {
-    Box(
-      modifier =
-        Modifier.fillMaxSize()
-          .background(WearMaterialTheme.colorScheme.background)
-          .padding(horizontal = 6.dp, vertical = 10.dp)
-    ) {
-      CompactOnboardingScaffold(state = flowState, onSkip = onSkip)
-    }
+    WearOnboardingScaffold(state = flowState, onSkip = onSkip)
   }
 }
 
