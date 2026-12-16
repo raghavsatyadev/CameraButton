@@ -87,7 +87,12 @@ baselineProfile {
   dexLayoutOptimization = true
 }
 
-kotlin { jvmToolchain(21) }
+kotlin {
+  jvmToolchain(21)
+  // HotSwan's debug interpreter can't run the indy typeSwitch that `when` on a sealed type emits
+  // for JVM 21, which leaves DevDebug on a blank screen.
+  compilerOptions { freeCompilerArgs.add("-Xwhen-expressions=inline") }
+}
 
 dependencies {
   implementation(platform(appkit.androidx.compose.bom))
