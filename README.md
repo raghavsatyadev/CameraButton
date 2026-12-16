@@ -15,28 +15,38 @@ Your watch pairs as a standard Bluetooth shutter remote and triggers your phone'
 </div>
 
 <p align="center">
-  <img src="docs/remote.png" width="28%" alt="Watch remote shutter screen">
-  <img src="docs/devices.png" width="28%" alt="Connected phone list">
-  <img src="docs/settings.png" width="28%" alt="Shutter key and timer settings">
+  <img src="docs/onboarding.png" width="28%" alt="First-run setup asking how you shoot">
+  <img src="docs/remote.png" width="28%" alt="Shutter screen with Connect, self-timer and settings buttons">
 </p>
 
 ---
 
 ## What It Does
 
+- **Setup for the way you shoot:** On first launch, pick Quick Solo, Group Timer or Hands-Free to set starting defaults. You can run the setup guide again from Settings.
 - **Instant shot or self-timer:** Take a photo right away or start a 3, 5, or 10 second countdown on your wrist.
 - **Works with your phone's own camera:** Sends the key your camera app already listens for (*Volume Up*, *Volume Down*, *Enter*, or *Space*).
 - **Ready for group photos:** Holds the Bluetooth connection in the background and includes an optional keep-screen-on switch while framing shots.
-- **Light or dark:** A sun/moon button on the remote screen switches the theme with a circular reveal.
+- **Light or dark:** The Appearance switch in Settings changes the theme with a circular reveal.
 
 ## How to Use
 
 1. Download the watch APK from **[Releases](https://github.com/raghavsatyadev/CameraButton/releases/latest)** and install it on your Wear OS 3+ watch.
-2. Open **CameraButton** on your watch, tap **Choose phone**, and pair the watch from your phone's Bluetooth settings if it is not paired yet.
+2. Open **CameraButton** on your watch, tap **Connect**, and pair the watch from your phone's Bluetooth settings if it is not paired yet.
 3. Open any camera app on your phone and tap the orange shutter button on your watch.
+
+The latest release can be older than `master`, so it may not yet include everything described here.
 
 > [!NOTE]
 > If your phone connects and drops right away, forget the Bluetooth pairing on both your phone and watch, then pair again while CameraButton is open on the watch.
+
+## Permissions
+
+- **Nearby devices (Bluetooth):** pairs the watch with your phone and sends the shutter key.
+- **Notifications and foreground service:** keeps the Bluetooth link alive while the app is in the background.
+- **Internet and install apps (GitHub APK only):** lets the app update itself from GitHub Releases.
+
+Crash logs are optional and stay on the watch.
 
 <details>
 <summary>For developers</summary>
