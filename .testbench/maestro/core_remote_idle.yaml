@@ -1,0 +1,6 @@
+appId: ${APP_ID}
+---
+- runFlow: common/enter_remote.yaml
+- assertVisible: 'Take photo'
+- assertVisible: 'Self-timer'
+- assertVisible: 'Settings'

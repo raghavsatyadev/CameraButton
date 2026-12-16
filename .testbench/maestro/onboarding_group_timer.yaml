@@ -1,0 +1,61 @@
+appId: ${APP_ID}
+---
+- runFlow: common/fresh_launch.yaml
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Group Timer'
+- tapOn: 'Group Timer'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Continue'
+- tapOn: 'Continue'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Link your phone'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Continue'
+- tapOn: 'Continue'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Default countdown'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: '3 seconds'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: '5 seconds'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: '10 seconds'
+- tapOn: '10 seconds'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Continue'
+- tapOn: 'Continue'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Watch ready'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Group Timer.*10s.*'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Open Shutter'
+- tapOn: 'Open Shutter'
+- extendedWaitUntil:
+    visible: 'Take photo'
+    timeout: 20000
+- assertVisible: '10s'

@@ -1,0 +1,17 @@
+appId: ${APP_ID}
+---
+- runFlow: common/enter_remote.yaml
+- tapOn: 'Connect'
+- extendedWaitUntil:
+    visible: 'Phones'
+    timeout: 15000
+- tapOn: 'Pair'
+- extendedWaitUntil:
+    notVisible: 'No paired phones yet.*'
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible: 'Phones'
+    timeout: 15000
+- assertVisible: 'No paired phones yet\. Tap Pair to add one\.'
+- assertNotVisible: 'On your phone, open Bluetooth settings.*'

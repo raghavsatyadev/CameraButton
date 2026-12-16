@@ -1,0 +1,42 @@
+# Host checks. Commands containing "gradlew" take TestBench's single-Gradle-build lock.
+- id: camerabutton_static_manifest_source
+  project_id: camerabutton
+  name: "Source manifests declare Bluetooth permissions and flavor install rules"
+  journey: static
+  driver: static_cmd
+  tier: smoke
+  target_surface: host
+  command: 'python .testbench/checks/verify_manifest.py source'
+  timeout_sec: 60
+
+- id: camerabutton_static_compile_dev
+  project_id: camerabutton
+  name: "Compile :wear DevDebug Kotlin"
+  journey: static
+  driver: static_cmd
+  tier: smoke
+  target_surface: host
+  command: '.\gradlew.bat :wear:compileDevDebugKotlin --no-daemon -Pkotlin.compiler.execution.strategy=in-process -q'
+  timeout_sec: 900
+
+- id: camerabutton_static_compile_release
+  project_id: camerabutton
+  name: "Compile :wear ProdRelease and GitRelease Kotlin"
+  journey: static
+  driver: static_cmd
+  tier: nightly
+  target_surface: host
+  variant: prod
+  command: '.\gradlew.bat :wear:compileProdReleaseKotlin :wear:compileGitReleaseKotlin --no-daemon -Pkotlin.compiler.execution.strategy=in-process -q'
+  timeout_sec: 1200
+
+- id: camerabutton_static_merged_manifests
+  project_id: camerabutton
+  name: "Merged release manifests: Play build cannot install packages, GitHub build can"
+  journey: static
+  driver: static_cmd
+  tier: nightly
+  target_surface: host
+  variant: prod
+  command: '.\gradlew.bat :wear:processProdReleaseManifest :wear:processGitReleaseManifest --no-daemon -Pkotlin.compiler.execution.strategy=in-process -q && python .testbench/checks/verify_manifest.py merged'
+  timeout_sec: 900

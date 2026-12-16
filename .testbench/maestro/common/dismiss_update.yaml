@@ -1,0 +1,8 @@
+appId: ${APP_ID}
+---
+# DevDebug checks GitHub for a newer release; close that dialog if it is up.
+- runFlow:
+    when:
+      visible: 'Dismiss'
+    commands:
+      - tapOn: 'Dismiss'

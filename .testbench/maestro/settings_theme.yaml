@@ -1,0 +1,30 @@
+appId: ${APP_ID}
+---
+- runFlow: common/enter_remote.yaml
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: 'Appearance'
+    timeout: 15000
+- assertVisible: 'Dark theme'
+- assertVisible: 'Dark'
+- tapOn: 'Dark theme'
+- extendedWaitUntil:
+    visible: 'Light'
+    timeout: 15000
+- launchApp:
+    stopApp: true
+    permissions:
+      all: allow
+- runFlow: common/dismiss_update.yaml
+- extendedWaitUntil:
+    visible: 'Take photo'
+    timeout: 25000
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: 'Appearance'
+    timeout: 15000
+- assertVisible: 'Light'
+- tapOn: 'Dark theme'
+- extendedWaitUntil:
+    visible: 'Dark'
+    timeout: 15000

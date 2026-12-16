@@ -1,0 +1,55 @@
+# Settings, theme, diagnostics rows, Re-run Setup Guide and back navigation.
+# 'Report bug' is only asserted, never tapped: it opens a GitHub issue outside the app.
+- id: camerabutton_settings_open_back
+  project_id: camerabutton
+  name: "Settings opens and both swipe right and Back return to the shutter"
+  journey: settings
+  driver: maestro
+  tier: smoke
+  precondition: none
+  target_surface: android
+  component_tags: &tags ["CameraButton", "HidRemote", "RemoteService"]
+  maestro_flow: ".testbench/maestro/settings_open_back.yaml"
+  timeout_sec: 240
+  visual_expectations:
+    - "Settings list starts at 'Appearance' with the Dark theme switch inside the round screen"
+    - "Swipe-to-dismiss and Back both slide back to the shutter screen"
+  forbidden_visuals: &forbidden
+    - "Blank white or black screen after launch"
+    - "App crash dialog ('keeps stopping' / ANR)"
+    - "Unhandled error banner or stacktrace visible on screen"
+    - "Text or buttons cut off by the round bezel with no way to scroll to them"
+
+- id: camerabutton_settings_theme_persists
+  project_id: camerabutton
+  name: "Dark theme switch changes to Light, persists and switches back"
+  journey: settings
+  driver: maestro
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  target_surface: android
+  component_tags: *tags
+  maestro_flow: ".testbench/maestro/settings_theme.yaml"
+  timeout_sec: 300
+  visual_expectations:
+    - "Circular reveal from the switch turns the whole watch UI light, with readable contrast"
+    - "Light theme is kept after restart, then Dark returns"
+  forbidden_visuals: *forbidden
+
+- id: camerabutton_settings_sections_guide
+  project_id: camerabutton
+  name: "Every settings section, Manage phones, Re-run Setup Guide and diagnostics rows"
+  journey: settings
+  driver: maestro
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  target_surface: android
+  component_tags: *tags
+  maestro_flow: ".testbench/maestro/settings_sections.yaml"
+  timeout_sec: 480
+  visual_expectations:
+    - "Settings scrolls through Appearance, Paired phones, Shutter key, Self-timer, Screen, Setup guide and Diagnostics & Logs"
+    - "Skipping the re-run guide returns to Settings; the chosen 5 second timer shows on the shutter screen"
+  forbidden_visuals: *forbidden

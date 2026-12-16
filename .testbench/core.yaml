@@ -1,0 +1,63 @@
+# Watch shutter screen and its states. Scroll-free launch check uses androidworld; the rest use
+# Maestro because getting past onboarding needs a scroll, and TestBench swipes use phone coordinates.
+- id: camerabutton_core_launch_smoke
+  project_id: camerabutton
+  name: "Launch reaches a real screen (onboarding, remote or Bluetooth status)"
+  journey: core
+  driver: androidworld
+  tier: smoke
+  precondition: none
+  target_surface: android
+  component_tags: &tags ["CameraButton", "HidRemote", "RemoteService"]
+  steps:
+    - { action: grant_permission, value: "android.permission.BLUETOOTH_CONNECT", screenshot: false }
+    - { action: grant_permission, value: "android.permission.BLUETOOTH_ADVERTISE", screenshot: false }
+    - { action: grant_permission, value: "android.permission.POST_NOTIFICATIONS", screenshot: false }
+    - { action: launch, value: "3" }
+    - { action: tap_text_optional, target: "Dismiss", note: "Self-update dialog in DevDebug" }
+    - { action: wait, value: "9", note: "HID profile bind timeout is 8s" }
+    - { action: assert_foreground }
+    - { action: assert_ui_not_text, value: "Starting" }
+    - action: wait_for_ui_text
+      value: "How do you shoot?|Take photo|Not supported|Bluetooth is off|Remote in use|Allow Bluetooth"
+      timeout_sec: 20
+  visual_expectations:
+    - "Round Wear OS layout: one complete screen (onboarding, shutter or Bluetooth status) with nothing clipped by the circular edge"
+  forbidden_visuals: &forbidden
+    - "Blank white or black screen after launch"
+    - "App crash dialog ('keeps stopping' / ANR)"
+    - "Unhandled error banner or stacktrace visible on screen"
+    - "Text or buttons cut off by the round bezel with no way to scroll to them"
+
+- id: camerabutton_core_remote_idle
+  project_id: camerabutton
+  name: "Idle remote: status chip, shutter, self-timer pill and settings button"
+  journey: core
+  driver: maestro
+  tier: smoke
+  precondition: none
+  target_surface: android
+  component_tags: *tags
+  maestro_flow: ".testbench/maestro/core_remote_idle.yaml"
+  timeout_sec: 240
+  visual_expectations:
+    - "Round watch face with status pill on top, one large round shutter in the center, timer pill and gear button along the bottom"
+    - "Shutter looks disabled while no phone is connected"
+  forbidden_visuals: *forbidden
+
+- id: camerabutton_core_timer_cycle
+  project_id: camerabutton
+  name: "Self-timer pill cycles Solo, 3s, 5s, 10s and persists across relaunch"
+  journey: core
+  driver: maestro
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  target_surface: android
+  component_tags: *tags
+  maestro_flow: ".testbench/maestro/core_timer_cycle.yaml"
+  timeout_sec: 300
+  visual_expectations:
+    - "Timer pill label changes Solo, 3s, 5s, 10s, Solo and stays inside the round screen"
+    - "3s is still shown after the app restarts"
+  forbidden_visuals: *forbidden

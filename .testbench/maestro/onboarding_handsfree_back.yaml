@@ -1,0 +1,96 @@
+appId: ${APP_ID}
+---
+- runFlow: common/fresh_launch.yaml
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Hands-Free'
+- tapOn: 'Hands-Free'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Continue'
+- tapOn: 'Continue'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Link your phone'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Continue'
+- tapOn: 'Continue'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Ready on your wrist'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Screen stays awake while connected'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Press any side button to fire shutter'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Haptic click confirms every photo'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Back'
+- tapOn: 'Back'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Link your phone'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Back'
+- tapOn: 'Back'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'How do you shoot\?'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Hands-Free'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Continue'
+- tapOn: 'Continue'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Link your phone'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Continue'
+- tapOn: 'Continue'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Ready on your wrist'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Continue'
+- tapOn: 'Continue'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Watch ready'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Open Shutter'
+- tapOn: 'Open Shutter'
+- extendedWaitUntil:
+    visible: 'Take photo'
+    timeout: 20000
+- assertVisible: 'Hands-free'

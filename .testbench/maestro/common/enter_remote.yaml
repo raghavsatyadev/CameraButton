@@ -1,0 +1,27 @@
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: true
+    permissions:
+      all: allow
+- runFlow: dismiss_update.yaml
+- extendedWaitUntil:
+    visible: '.*How do you shoot.*|Take photo|Not supported|Bluetooth is off|Remote in use'
+    timeout: 30000
+- runFlow:
+    when:
+      visible: '.*How do you shoot.*'
+    commands:
+      - scrollUntilVisible:
+          element: 'Skip'
+          direction: DOWN
+          speed: 30
+          visibilityPercentage: 60
+          timeout: 30000
+      - tapOn: 'Skip'
+- extendedWaitUntil:
+    notVisible: 'Starting.*'
+    timeout: 15000
+- extendedWaitUntil:
+    visible: 'Take photo'
+    timeout: 10000

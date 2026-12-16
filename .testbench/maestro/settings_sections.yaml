@@ -1,0 +1,114 @@
+appId: ${APP_ID}
+---
+- runFlow: common/enter_remote.yaml
+- tapOn: 'Settings'
+- extendedWaitUntil:
+    visible: 'Appearance'
+    timeout: 15000
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Paired phones'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Manage phones'
+- tapOn: 'Manage phones'
+- extendedWaitUntil:
+    visible: 'Phones'
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    visible: 'Manage phones'
+    timeout: 15000
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Shutter key'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Volume up'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Volume down'
+- tapOn: 'Volume down'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Enter'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Space'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Self-timer'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Timer off'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: '3 seconds'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: '5 seconds'
+- tapOn: '5 seconds'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: '10 seconds'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Screen'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Keep screen on'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Setup guide'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Re-run Setup Guide'
+- tapOn: 'Re-run Setup Guide'
+- extendedWaitUntil:
+    visible: 'How do you shoot\?'
+    timeout: 15000
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Skip'
+- tapOn: 'Skip'
+- extendedWaitUntil:
+    visible: 'Re-run Setup Guide'
+    timeout: 15000
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Diagnostics & Logs'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Save crash logs'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Stays on this watch'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Report bug'
+- back
+- extendedWaitUntil:
+    visible: 'Take photo'
+    timeout: 15000
+- assertVisible: '5s'

@@ -1,0 +1,34 @@
+appId: ${APP_ID}
+---
+- runFlow: common/enter_remote.yaml
+- assertVisible: 'Connect'
+- assertVisible: 'Solo'
+- tapOn: 'Self-timer'
+- extendedWaitUntil:
+    visible: '3s'
+    timeout: 5000
+- tapOn: 'Self-timer'
+- extendedWaitUntil:
+    visible: '5s'
+    timeout: 5000
+- tapOn: 'Self-timer'
+- extendedWaitUntil:
+    visible: '10s'
+    timeout: 5000
+- tapOn: 'Self-timer'
+- extendedWaitUntil:
+    visible: 'Solo'
+    timeout: 5000
+- tapOn: 'Self-timer'
+- extendedWaitUntil:
+    visible: '3s'
+    timeout: 5000
+- launchApp:
+    stopApp: true
+    permissions:
+      all: allow
+- runFlow: common/dismiss_update.yaml
+- extendedWaitUntil:
+    visible: '3s'
+    timeout: 25000
+- assertVisible: 'Take photo'

@@ -1,0 +1,43 @@
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: true
+    permissions:
+      all: deny
+- runFlow: common/dismiss_update.yaml
+- extendedWaitUntil:
+    visible: '.*How do you shoot.*'
+    timeout: 30000
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Continue'
+- tapOn: 'Continue'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Link your phone'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Allow nearby devices to pair'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Allow'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Continue'
+- tapOn: 'Continue'
+- assertNotVisible: 'Pick camera trigger'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Skip'
+- tapOn: 'Skip'
+- extendedWaitUntil:
+    visible: 'Allow Bluetooth'
+    timeout: 15000
+- assertVisible: 'Allow'
+- assertNotVisible: 'Take photo'

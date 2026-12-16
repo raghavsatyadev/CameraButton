@@ -1,0 +1,39 @@
+# Pairing UI only: the emulator cannot pair a real phone. Live Bluetooth HID pairing and shutter
+# delivery need a physical watch and phone. fresh_install keeps these off a paired watch.
+- id: camerabutton_pairing_devices_empty
+  project_id: camerabutton
+  name: "Connect pill opens Phones with the empty hint and Pair button"
+  journey: pairing
+  driver: maestro
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  target_surface: android
+  component_tags: &tags ["CameraButton", "HidRemote", "RemoteService"]
+  maestro_flow: ".testbench/maestro/pairing_devices_empty.yaml"
+  timeout_sec: 300
+  visual_expectations:
+    - "Round 'Phones' screen with 'No paired phones yet. Tap Pair to add one.' and a Pair edge button hugging the bottom curve"
+    - "Swipe right returns to the shutter screen"
+  forbidden_visuals: &forbidden
+    - "Blank white or black screen after launch"
+    - "App crash dialog ('keeps stopping' / ANR)"
+    - "Unhandled error banner or stacktrace visible on screen"
+    - "Text or buttons cut off by the round bezel with no way to scroll to them"
+
+- id: camerabutton_pairing_discoverable_cancel
+  project_id: camerabutton
+  name: "Pair asks the system to make the watch visible; cancelling returns to Phones"
+  journey: pairing
+  driver: maestro
+  tier: nightly
+  precondition: fresh_install
+  destructive: true
+  target_surface: android
+  component_tags: *tags
+  maestro_flow: ".testbench/maestro/pairing_discoverable_cancel.yaml"
+  timeout_sec: 300
+  visual_expectations:
+    - "A system Bluetooth visibility prompt appears over the app"
+    - "After cancelling, the Phones screen shows the empty hint again, not the pairing steps"
+  forbidden_visuals: *forbidden
