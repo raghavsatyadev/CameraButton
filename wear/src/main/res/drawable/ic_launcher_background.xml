@@ -8,24 +8,18 @@
     <path android:pathData="M0,0h108v108h-108z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:type="linear"
-                android:startX="0" android:startY="0"
-                android:endX="108" android:endY="108">
-                <item android:offset="0" android:color="#FF3A1C8C" />
-                <item android:offset="1" android:color="#FF140A33" />
+                android:startX="0"
+                android:startY="0"
+                android:endX="108"
+                android:endY="108"
+                android:type="linear">
+                <item android:color="#F9FAFC" android:offset="0.0" />
+                <item android:color="#DDE2EC" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
-    <!-- Soft violet glow from the top left -->
-    <path android:pathData="M0,0h108v108h-108z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="radial"
-                android:centerX="40" android:centerY="35"
-                android:gradientRadius="60">
-                <item android:offset="0" android:color="#8C7B4DFF" />
-                <item android:offset="1" android:color="#007B4DFF" />
-            </gradient>
-        </aapt:attr>
-    </path>
+    <path
+        android:fillAlpha="0.50"
+        android:fillColor="#CFD6E4"
+        android:pathData="M0,76 L108,26 L108,108 L0,108 Z" />
 </vector>
