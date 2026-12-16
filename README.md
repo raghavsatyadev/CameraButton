@@ -19,6 +19,12 @@ Your watch pairs as a standard Bluetooth shutter remote and triggers your phone'
   <img src="docs/remote.png" width="28%" alt="Shutter screen with Connect, self-timer and settings buttons">
 </p>
 
+## In action
+
+<p align="center">
+  <img src="docs/media/demo.gif" alt="CameraButton Wear OS demo switching timer and opening shutter settings" width="260" />
+</p>
+
 ---
 
 ## What It Does
