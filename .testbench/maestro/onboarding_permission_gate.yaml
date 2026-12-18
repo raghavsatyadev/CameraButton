@@ -30,7 +30,7 @@ appId: ${APP_ID}
     env:
       TEXT: 'Continue'
 - tapOn: 'Continue'
-- assertNotVisible: 'Default countdown'
+- assertNotVisible: 'Take a photo'
 - runFlow:
     file: common/scroll_to.yaml
     env:

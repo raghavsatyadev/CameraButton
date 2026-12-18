@@ -95,57 +95,33 @@
     <string name="settings_setup_guide_hint">Replay pairing, timer &amp; key steps</string>
 
     <!-- Adaptive onboarding -->
-    <string name="onboarding_eyebrow_watch">Watch setup</string>
     <string name="onboarding_intro_title">Shoot from your wrist</string>
-    <string name="onboarding_intro_subtitle">A quick setup first.</string>
-    <string name="onboarding_intro_tap">Tap once for an instant photo</string>
-    <string name="onboarding_intro_timer">3, 5 or 10 second self-timer</string>
-    <string name="onboarding_intro_button">Side button works hands-free</string>
+    <string name="onboarding_intro_subtitle">Your watch becomes a shutter button for your phone\'s camera.</string>
 
-    <string name="onboarding_eyebrow_connect">Connect</string>
     <string name="onboarding_bt_title">Link your phone</string>
     <string name="onboarding_bt_subtitle">Pair once over Bluetooth.</string>
     <string name="onboarding_bt_item_title">Bluetooth remote</string>
-    <string name="onboarding_bt_item_ready">Ready for camera HID</string>
+    <string name="onboarding_bt_item_ready">Ready</string>
     <string name="onboarding_bt_item_perm">Allow nearby devices to pair</string>
     <string name="onboarding_bt_item_off">Bluetooth is turned off</string>
-    <string name="onboarding_bt_item_busy">Close other Bluetooth remote app</string>
-    <string name="onboarding_bt_item_unsupported">Watch HID profile unavailable</string>
+    <string name="onboarding_bt_item_busy">Close the other remote app</string>
+    <string name="onboarding_bt_item_unsupported">This watch can\'t act as a remote</string>
     <string name="onboarding_bt_item_starting">Starting Bluetooth remote…</string>
     <string name="onboarding_pair_item_title">Pair phone</string>
     <string name="onboarding_pair_item_connected">Connected to %1$s</string>
     <string name="onboarding_pair_item_connecting">Connecting to %1$s…</string>
-    <string name="onboarding_pair_item_discoverable">Open phone Bluetooth &amp; pick this watch</string>
+    <string name="onboarding_pair_item_discoverable">In your phone\'s Bluetooth settings, pick this watch</string>
     <string name="onboarding_pair_item_saved">Tap to connect %1$s</string>
-    <string name="onboarding_pair_item_idle">Make watch visible to pair</string>
+    <string name="onboarding_pair_item_idle">Makes this watch visible to your phone</string>
     <string name="onboarding_pair_action">Pair phone</string>
     <string name="onboarding_connect_action">Connect</string>
 
-    <string name="onboarding_eyebrow_timer">Self-timer</string>
-    <string name="onboarding_timer_title">Default countdown</string>
-    <string name="onboarding_timer_subtitle">Change it anytime.</string>
-    <string name="onboarding_timer_off_hint">Photo fires as soon as you tap</string>
-    <string name="onboarding_timer_3_hint">Quick pose before capture</string>
-    <string name="onboarding_timer_5_hint">Time to step into a group shot</string>
-    <string name="onboarding_timer_10_hint">Tripod &amp; wide group framing</string>
-
-    <string name="onboarding_eyebrow_key">Shutter key</string>
-    <string name="onboarding_key_title">Pick camera trigger</string>
-    <string name="onboarding_key_subtitle">Sent when you tap.</string>
-    <string name="onboarding_key_default">Default</string>
-
-    <string name="onboarding_eyebrow_handsfree">Hands-free</string>
-    <string name="onboarding_handsfree_title">Ready on your wrist</string>
-    <string name="onboarding_handsfree_subtitle">Shoot without looking.</string>
-    <string name="onboarding_handsfree_tip_1">Screen stays awake while connected</string>
-    <string name="onboarding_handsfree_tip_2">Press any side button to fire shutter</string>
-    <string name="onboarding_handsfree_tip_3">Haptic click confirms every photo</string>
-
-    <string name="onboarding_eyebrow_ready">All set</string>
-    <string name="onboarding_ready_title">Watch ready</string>
-    <string name="onboarding_ready_subtitle">Open the camera app.</string>
+    <string name="onboarding_shoot_title">Take a photo</string>
+    <string name="onboarding_shoot_subtitle">Open the camera on your phone, then tap the watch.</string>
+    <string name="onboarding_shoot_timer">Tap the timer button to wait 3, 5 or 10 seconds.</string>
+    <string name="onboarding_shoot_button_title">Side button</string>
+    <string name="onboarding_shoot_button">Also takes the photo, without looking.</string>
+    <string name="onboarding_shoot_key_title">No photo?</string>
+    <string name="onboarding_shoot_key">Try another shutter key in Settings.</string>
     <string name="onboarding_ready_cta">Open Shutter</string>
-    <string name="onboarding_summary_phone">Phone</string>
-    <string name="onboarding_summary_key">Trigger</string>
-    <string name="onboarding_summary_pair_later">Pair anytime from top pill</string>
 </resources>

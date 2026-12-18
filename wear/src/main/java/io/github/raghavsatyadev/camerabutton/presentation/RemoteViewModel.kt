@@ -94,12 +94,7 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
 
   fun setThemeMode(mode: AppThemeMode) = viewModelScope.launch { repository.setThemeMode(mode) }
 
-  fun completeOnboarding(timerSeconds: Int, shutterKey: ShutterKey) =
-    viewModelScope.launch {
-      repository.completeOnboarding(timerSeconds = timerSeconds, shutterKey = shutterKey)
-    }
-
-  fun skipOnboarding() = viewModelScope.launch { repository.setOnboardingCompleted(true) }
+  fun completeOnboarding() = viewModelScope.launch { repository.setOnboardingCompleted(true) }
 
   fun connect(address: String) = remote.connect(address)
 

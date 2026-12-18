@@ -69,7 +69,7 @@ internal data class SetupRowState(
 /**
  * Bridges CameraButton's Wear Material 3 palette into AppKit's Material 3 Expressive theme so
  * [io.github.raghavsatyadev.appkit.onboarding.CompactOnboardingScaffold] matches the watch's
- * shutter-orange OLED dark and warm-paper light themes.
+ * shutter-red OLED dark and pale-violet light themes.
  */
 @Composable
 internal fun CameraOnboardingM3Theme(darkTheme: Boolean, content: @Composable () -> Unit) {

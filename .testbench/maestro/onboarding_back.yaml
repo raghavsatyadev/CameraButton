@@ -18,55 +18,7 @@ appId: ${APP_ID}
 - runFlow:
     file: common/scroll_to.yaml
     env:
-      TEXT: 'Default countdown'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: 'Continue'
-- tapOn: 'Continue'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: 'Pick camera trigger'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: 'Continue'
-- tapOn: 'Continue'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: 'Ready on your wrist'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: 'Screen stays awake while connected'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: 'Press any side button to fire shutter'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: 'Haptic click confirms every photo'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: 'Back'
-- tapOn: 'Back'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: 'Pick camera trigger'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: 'Back'
-- tapOn: 'Back'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: 'Default countdown'
+      TEXT: 'Take a photo'
 - runFlow:
     file: common/scroll_to.yaml
     env:
@@ -102,34 +54,7 @@ appId: ${APP_ID}
 - runFlow:
     file: common/scroll_to.yaml
     env:
-      TEXT: 'Default countdown'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: 'Continue'
-- tapOn: 'Continue'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: 'Pick camera trigger'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: 'Continue'
-- tapOn: 'Continue'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: 'Ready on your wrist'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: 'Continue'
-- tapOn: 'Continue'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: 'Watch ready'
+      TEXT: 'Take a photo'
 - runFlow:
     file: common/scroll_to.yaml
     env:

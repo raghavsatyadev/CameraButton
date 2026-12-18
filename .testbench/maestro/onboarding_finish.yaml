@@ -13,25 +13,11 @@ appId: ${APP_ID}
 - runFlow:
     file: common/scroll_to.yaml
     env:
-      TEXT: 'Continue'
-- tapOn: 'Continue'
+      TEXT: 'Bluetooth remote'
 - runFlow:
     file: common/scroll_to.yaml
     env:
-      TEXT: 'Default countdown'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: '3 seconds'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: '5 seconds'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: '10 seconds'
-- tapOn: '10 seconds'
+      TEXT: 'Pair phone'
 - runFlow:
     file: common/scroll_to.yaml
     env:
@@ -40,29 +26,19 @@ appId: ${APP_ID}
 - runFlow:
     file: common/scroll_to.yaml
     env:
-      TEXT: 'Pick camera trigger'
+      TEXT: 'Take a photo'
 - runFlow:
     file: common/scroll_to.yaml
     env:
-      TEXT: 'Continue'
-- tapOn: 'Continue'
+      TEXT: 'Self-timer'
 - runFlow:
     file: common/scroll_to.yaml
     env:
-      TEXT: 'Ready on your wrist'
+      TEXT: 'Side button'
 - runFlow:
     file: common/scroll_to.yaml
     env:
-      TEXT: 'Continue'
-- tapOn: 'Continue'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: 'Watch ready'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
-      TEXT: '10 seconds'
+      TEXT: 'No photo?'
 - runFlow:
     file: common/scroll_to.yaml
     env:
@@ -71,4 +47,13 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: 'Take photo'
     timeout: 20000
-- assertVisible: '10s'
+- assertVisible: 'Solo'
+- launchApp:
+    stopApp: true
+    permissions:
+      all: allow
+- runFlow: common/dismiss_update.yaml
+- extendedWaitUntil:
+    visible: 'Take photo'
+    timeout: 25000
+- assertNotVisible: '.*Shoot from your wrist.*'

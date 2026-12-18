@@ -41,13 +41,6 @@ class SettingsRepository(context: Context) {
 
   suspend fun setLastHost(address: String) = store.edit { it[LAST_HOST] = address }
 
-  suspend fun completeOnboarding(timerSeconds: Int, shutterKey: ShutterKey) =
-    store.edit {
-      it[ONBOARDING_COMPLETED] = true
-      it[TIMER] = timerSeconds
-      it[SHUTTER_KEY] = shutterKey.name
-    }
-
   suspend fun setOnboardingCompleted(completed: Boolean) =
     store.edit { it[ONBOARDING_COMPLETED] = completed }
 

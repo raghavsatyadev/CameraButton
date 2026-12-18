@@ -2,7 +2,6 @@ package io.github.raghavsatyadev.camerabutton.presentation.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -12,7 +11,6 @@ import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.MotionScheme
 import androidx.wear.compose.material3.Typography
-import androidx.wear.compose.material3.dynamicColorScheme
 import io.github.raghavsatyadev.camerabutton.R
 
 private const val TabularNumerals = "tnum"
@@ -170,74 +168,74 @@ internal val CameraButtonTypography =
   )
 
 /**
- * Signature shutter-orange (#F57C00) + warm espresso (#322315..#493829) palette on Wear OLED
- * (#000000). Secondary containers stay in warm espresso so the center shutter unmistakably leads.
+ * From the logo: the red shutter on indigo-violet, on OLED black. Secondary containers stay violet so
+ * the shutter is the only red on screen.
  */
 private val BrandColors =
   ColorScheme(
-    primary = Color(0xFFFF9838),
-    primaryDim = Color(0xFFF57C00),
-    primaryContainer = Color(0xFF7A3B00),
-    onPrimary = Color(0xFF3B1800),
-    onPrimaryContainer = Color(0xFFFFDCC2),
-    secondary = Color(0xFFEAC3A4),
-    secondaryContainer = Color(0xFF3E2D1E),
-    onSecondary = Color(0xFF3A220F),
-    onSecondaryContainer = Color(0xFFF7DEC8),
-    tertiary = Color(0xFFFFCC80),
-    tertiaryContainer = Color(0xFF5A3B12),
-    onTertiary = Color(0xFF3B2300),
-    onTertiaryContainer = Color(0xFFFFE4BC),
-    surfaceContainerLow = Color(0xFF322315),
-    surfaceContainer = Color(0xFF3D2D1F),
-    surfaceContainerHigh = Color(0xFF493829),
-    onSurface = Color(0xFFFEE3CD),
-    onSurfaceVariant = Color(0xFFE3C9B4),
-    outline = Color(0xFFB9A18E),
-    outlineVariant = Color(0xFF8C7563),
+    primary = Color(0xFFFF9288),
+    primaryDim = Color(0xFFFF544C),
+    primaryContainer = Color(0xFF801B19),
+    onPrimary = Color(0xFF580005),
+    onPrimaryContainer = Color(0xFFFFDEDA),
+    secondary = Color(0xFFC8BFFC),
+    secondaryContainer = Color(0xFF423B6F),
+    onSecondary = Color(0xFF272053),
+    onSecondaryContainer = Color(0xFFE8E2FF),
+    tertiary = Color(0xFFA9C7FF),
+    tertiaryContainer = Color(0xFF064281),
+    onTertiary = Color(0xFF002753),
+    onTertiaryContainer = Color(0xFFDAE6FF),
+    surfaceContainerLow = Color(0xFF1B1828),
+    surfaceContainer = Color(0xFF211D2F),
+    surfaceContainerHigh = Color(0xFF292539),
+    onSurface = Color(0xFFE9E4EA),
+    onSurfaceVariant = Color(0xFFC4BFCA),
+    outline = Color(0xFF8E8A94),
+    outlineVariant = Color(0xFF464159),
     background = Color(0xFF000000),
-    onBackground = Color(0xFFF5EDE7),
-    error = Color(0xFFFFBFB0),
-    errorContainer = Color(0xFF7D2C19),
-    onError = Color(0xFF3B0600),
-    onErrorContainer = Color(0xFFFFD7CE),
+    onBackground = Color(0xFFE9E4EA),
+    error = Color(0xFFFFB692),
+    errorContainer = Color(0xFF722D00),
+    onError = Color(0xFF481A00),
+    onErrorContainer = Color(0xFFFFDFD1),
   )
 
-/** Daylight variant of [BrandColors]: warm paper surfaces with a deeper shutter orange for contrast. */
+/** Daylight variant of [BrandColors]: pale violet surfaces with a deeper shutter red for contrast. */
 private val BrandLightColors =
   ColorScheme(
-    primary = Color(0xFF9A4A00),
-    primaryDim = Color(0xFF7A3B00),
-    primaryContainer = Color(0xFFFFDCC2),
+    primary = Color(0xFFBA191E),
+    primaryDim = Color(0xFF941919),
+    primaryContainer = Color(0xFFFFDAD6),
     onPrimary = Color(0xFFFFFFFF),
-    onPrimaryContainer = Color(0xFF311300),
-    secondary = Color(0xFF755845),
-    secondaryContainer = Color(0xFFFFDCC4),
+    onPrimaryContainer = Color(0xFF500004),
+    secondary = Color(0xFF5E588D),
+    secondaryContainer = Color(0xFFE5DEFF),
     onSecondary = Color(0xFFFFFFFF),
-    onSecondaryContainer = Color(0xFF2B1708),
-    tertiary = Color(0xFF7A5900),
-    tertiaryContainer = Color(0xFFFFDEA6),
+    onSecondaryContainer = Color(0xFF231C4E),
+    tertiary = Color(0xFF315F9F),
+    tertiaryContainer = Color(0xFFD6E3FF),
     onTertiary = Color(0xFFFFFFFF),
-    onTertiaryContainer = Color(0xFF261900),
-    surfaceContainerLow = Color(0xFFFCEBDD),
-    surfaceContainer = Color(0xFFF6E5D7),
-    surfaceContainerHigh = Color(0xFFF0DFD1),
-    onSurface = Color(0xFF221A12),
-    onSurfaceVariant = Color(0xFF52443A),
-    outline = Color(0xFF85746A),
-    outlineVariant = Color(0xFFD7C3B6),
-    background = Color(0xFFFFF8F3),
-    onBackground = Color(0xFF221A12),
-    error = Color(0xFFBA1A1A),
-    errorContainer = Color(0xFFFFDAD6),
+    onTertiaryContainer = Color(0xFF00234B),
+    surfaceContainerLow = Color(0xFFF7F2F7),
+    surfaceContainer = Color(0xFFF1ECF2),
+    surfaceContainerHigh = Color(0xFFEBE6ED),
+    onSurface = Color(0xFF1E1D22),
+    onSurfaceVariant = Color(0xFF48454E),
+    outline = Color(0xFF79757F),
+    outlineVariant = Color(0xFFC9C4D0),
+    background = Color(0xFFFDF8FD),
+    onBackground = Color(0xFF1E1D22),
+    error = Color(0xFF9F4200),
+    errorContainer = Color(0xFFFFDBCB),
     onError = Color(0xFFFFFFFF),
-    onErrorContainer = Color(0xFF410002),
+    onErrorContainer = Color(0xFF411700),
   )
 
-/** Dark uses the watch's dynamic colours when it has them; light always uses the brand palette. */
+/** Both themes always use the logo's palette, never the watch face's colours. */
 @Composable
 fun CameraButtonTheme(dark: Boolean = true, content: @Composable () -> Unit) {
-  val colors = if (dark) dynamicColorScheme(LocalContext.current) ?: BrandColors else BrandLightColors
+  val colors = if (dark) BrandColors else BrandLightColors
   MaterialTheme(
     colorScheme = colors,
     typography = CameraButtonTypography,
