@@ -4,11 +4,6 @@ appId: ${APP_ID}
 - runFlow:
     file: common/scroll_to.yaml
     env:
-      TEXT: 'Group Timer'
-- tapOn: 'Group Timer'
-- runFlow:
-    file: common/scroll_to.yaml
-    env:
       TEXT: 'Continue'
 - tapOn: 'Continue'
 - runFlow:
@@ -45,11 +40,29 @@ appId: ${APP_ID}
 - runFlow:
     file: common/scroll_to.yaml
     env:
+      TEXT: 'Pick camera trigger'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Continue'
+- tapOn: 'Continue'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Ready on your wrist'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Continue'
+- tapOn: 'Continue'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
       TEXT: 'Watch ready'
 - runFlow:
     file: common/scroll_to.yaml
     env:
-      TEXT: 'Group Timer.*10s.*'
+      TEXT: '10 seconds'
 - runFlow:
     file: common/scroll_to.yaml
     env:

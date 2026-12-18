@@ -9,7 +9,6 @@ import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
 import io.github.raghavsatyadev.camerabutton.bluetooth.ShutterKey
 import io.github.raghavsatyadev.camerabutton.data.Settings
 import io.github.raghavsatyadev.camerabutton.data.SettingsRepository
-import io.github.raghavsatyadev.camerabutton.data.ShootingStyle
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -95,19 +94,9 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
 
   fun setThemeMode(mode: AppThemeMode) = viewModelScope.launch { repository.setThemeMode(mode) }
 
-  fun completeOnboarding(
-    style: ShootingStyle,
-    timerSeconds: Int,
-    shutterKey: ShutterKey,
-    keepScreenOn: Boolean,
-  ) =
+  fun completeOnboarding(timerSeconds: Int, shutterKey: ShutterKey) =
     viewModelScope.launch {
-      repository.completeOnboarding(
-        style = style,
-        timerSeconds = timerSeconds,
-        shutterKey = shutterKey,
-        keepScreenOn = keepScreenOn,
-      )
+      repository.completeOnboarding(timerSeconds = timerSeconds, shutterKey = shutterKey)
     }
 
   fun skipOnboarding() = viewModelScope.launch { repository.setOnboardingCompleted(true) }

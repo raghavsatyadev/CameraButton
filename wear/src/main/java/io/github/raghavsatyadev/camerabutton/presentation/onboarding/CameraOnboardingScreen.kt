@@ -34,11 +34,10 @@ import io.github.raghavsatyadev.camerabutton.bluetooth.Host
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
 import io.github.raghavsatyadev.camerabutton.bluetooth.ShutterKey
 import io.github.raghavsatyadev.camerabutton.data.Settings
-import io.github.raghavsatyadev.camerabutton.data.ShootingStyle
 import io.github.raghavsatyadev.camerabutton.presentation.RemoteViewModel
 import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
 
-private const val STEP_STYLE = "style"
+private const val STEP_INTRO = "intro"
 private const val STEP_BLUETOOTH = "bluetooth_setup"
 private const val STEP_TIMER = "timer_duration"
 private const val STEP_KEY = "shutter_key"
@@ -115,12 +114,10 @@ fun CameraOnboardingScreen(
         advertisePermissionLauncher.launch(Manifest.permission.BLUETOOTH_ADVERTISE)
       }
     },
-    onComplete = { style, timerSeconds, shutterKey, keepScreenOn ->
+    onComplete = { timerSeconds, shutterKey ->
       viewModel.completeOnboarding(
-        style = style,
         timerSeconds = timerSeconds,
         shutterKey = shutterKey,
-        keepScreenOn = keepScreenOn,
       )
       onFinished()
     },
@@ -142,27 +139,25 @@ internal fun CameraOnboardingContent(
   pairing: Boolean,
   onFixBluetooth: () -> Unit,
   onPairOrConnect: () -> Unit,
-  onComplete: (ShootingStyle, Int, ShutterKey, Boolean) -> Unit,
+  onComplete: (timerSeconds: Int, shutterKey: ShutterKey) -> Unit,
   onSkip: (() -> Unit)? = null,
 ) {
   val initialAnswers =
-    remember(settings.shootingStyle, settings.timerSeconds, settings.shutterKey) {
+    remember(settings.timerSeconds, settings.shutterKey) {
       OnboardingAnswers()
-        .withOption(STEP_STYLE, settings.shootingStyle.storageId)
-        .withOption(STEP_TIMER, (settings.timerSeconds.takeIf { it > 0 } ?: 3).toString())
+        .withOption(STEP_TIMER, settings.timerSeconds.toString())
         .withOption(STEP_KEY, settings.shutterKey.name)
     }
 
   val eyebrowWatch = stringResource(R.string.onboarding_eyebrow_watch)
-  val styleTitle = stringResource(R.string.onboarding_style_title)
-  val styleSubtitle = stringResource(R.string.onboarding_style_subtitle)
-  val soloTitle = stringResource(R.string.onboarding_style_solo_title)
-  val soloSub = stringResource(R.string.onboarding_style_solo_subtitle)
-  val soloBadge = stringResource(R.string.onboarding_style_solo_badge)
-  val groupTitle = stringResource(R.string.onboarding_style_group_title)
-  val groupSub = stringResource(R.string.onboarding_style_group_subtitle)
-  val handsFreeTitle = stringResource(R.string.onboarding_style_handsfree_title)
-  val handsFreeSub = stringResource(R.string.onboarding_style_handsfree_subtitle)
+  val introTitle = stringResource(R.string.onboarding_intro_title)
+  val introSubtitle = stringResource(R.string.onboarding_intro_subtitle)
+  val introHighlights =
+    listOf(
+      stringResource(R.string.onboarding_intro_tap),
+      stringResource(R.string.onboarding_intro_timer),
+      stringResource(R.string.onboarding_intro_button),
+    )
 
   val eyebrowConnect = stringResource(R.string.onboarding_eyebrow_connect)
   val btTitle = stringResource(R.string.onboarding_bt_title)
@@ -175,7 +170,8 @@ internal fun CameraOnboardingContent(
   val eyebrowTimer = stringResource(R.string.onboarding_eyebrow_timer)
   val timerTitle = stringResource(R.string.onboarding_timer_title)
   val timerSubtitle = stringResource(R.string.onboarding_timer_subtitle)
-  val timerPopular = stringResource(R.string.onboarding_timer_popular)
+  val timerOffLabel = stringResource(R.string.timer_off)
+  val timerOffHint = stringResource(R.string.onboarding_timer_off_hint)
   val timer3Label = stringResource(R.string.timer_seconds, 3)
   val timer5Label = stringResource(R.string.timer_seconds, 5)
   val timer10Label = stringResource(R.string.timer_seconds, 10)
@@ -209,7 +205,7 @@ internal fun CameraOnboardingContent(
   val readyTitle = stringResource(R.string.onboarding_ready_title)
   val readySubtitle = stringResource(R.string.onboarding_ready_subtitle)
   val readyCta = stringResource(R.string.onboarding_ready_cta)
-  val summaryStyleLabel = stringResource(R.string.onboarding_summary_style)
+  val summaryTimerLabel = stringResource(R.string.settings_timer)
   val summaryPhoneLabel = stringResource(R.string.onboarding_summary_phone)
   val summaryKeyLabel = stringResource(R.string.onboarding_summary_key)
   val summaryPairLater = stringResource(R.string.onboarding_summary_pair_later)
@@ -218,24 +214,17 @@ internal fun CameraOnboardingContent(
     rememberOnboardingFlowState(
       initialAnswers = initialAnswers,
       onComplete = { answers ->
-        val chosenStyle = ShootingStyle.fromStorage(answers.selectedOption(STEP_STYLE))
         val timerSeconds =
-          when (chosenStyle) {
-            ShootingStyle.GROUP_TIMER -> answers.selectedOption(STEP_TIMER)?.toIntOrNull() ?: 3
-            ShootingStyle.QUICK_SOLO,
-            ShootingStyle.HANDS_FREE -> 0
-          }
+          answers.selectedOption(STEP_TIMER)?.toIntOrNull() ?: settings.timerSeconds
         val shutterKey =
           answers.selectedOption(STEP_KEY)?.let { name ->
             ShutterKey.entries.firstOrNull { it.name == name }
           } ?: settings.shutterKey
-        val keepScreenOn =
-          if (chosenStyle == ShootingStyle.HANDS_FREE) true else settings.keepScreenOn
-        onComplete(chosenStyle, timerSeconds, shutterKey, keepScreenOn)
+        onComplete(timerSeconds, shutterKey)
       },
     ) { answers ->
-      val chosenStyle = ShootingStyle.fromStorage(answers.selectedOption(STEP_STYLE))
-      val chosenTimer = answers.selectedOption(STEP_TIMER)?.toIntOrNull() ?: 3
+      val chosenTimer =
+        answers.selectedOption(STEP_TIMER)?.toIntOrNull() ?: settings.timerSeconds
       val chosenKey =
         answers.selectedOption(STEP_KEY)?.let { name ->
           ShutterKey.entries.firstOrNull { it.name == name }
@@ -243,34 +232,13 @@ internal fun CameraOnboardingContent(
 
       buildList {
         add(
-          OnboardingStep.ChoiceStep(
-            id = STEP_STYLE,
+          OnboardingStep.WalkthroughStep(
+            id = STEP_INTRO,
             eyebrow = eyebrowWatch,
-            title = styleTitle,
-            subtitle = styleSubtitle,
+            title = introTitle,
+            subtitle = introSubtitle,
+            highlights = introHighlights,
             media = OnboardingMedia.Graphic { WatchShutterLinkGraphic(it) },
-            options =
-              listOf(
-                OnboardingOption(
-                  id = ShootingStyle.QUICK_SOLO.storageId,
-                  title = soloTitle,
-                  subtitle = soloSub,
-                  icon = OnboardingIcons.Sparkle,
-                  badge = soloBadge,
-                ),
-                OnboardingOption(
-                  id = ShootingStyle.GROUP_TIMER.storageId,
-                  title = groupTitle,
-                  subtitle = groupSub,
-                  icon = OnboardingIcons.Play,
-                ),
-                OnboardingOption(
-                  id = ShootingStyle.HANDS_FREE.storageId,
-                  title = handsFreeTitle,
-                  subtitle = handsFreeSub,
-                  icon = OnboardingIcons.Shield,
-                ),
-              ),
           )
         )
 
@@ -309,70 +277,69 @@ internal fun CameraOnboardingContent(
           )
         )
 
-        when (chosenStyle) {
-          ShootingStyle.GROUP_TIMER ->
-            add(
-              OnboardingStep.ChoiceStep(
-                id = STEP_TIMER,
-                eyebrow = eyebrowTimer,
-                title = timerTitle,
-                subtitle = timerSubtitle,
-                media = OnboardingMedia.Graphic { TimerArcGraphic(it) },
-                options =
-                  listOf(
-                    OnboardingOption("3", timer3Label, timer3Hint, badge = timerPopular),
-                    OnboardingOption("5", timer5Label, timer5Hint),
-                    OnboardingOption("10", timer10Label, timer10Hint),
-                  ),
-              )
-            )
-          ShootingStyle.QUICK_SOLO ->
-            add(
-              OnboardingStep.ChoiceStep(
-                id = STEP_KEY,
-                eyebrow = eyebrowKey,
-                title = keyTitle,
-                subtitle = keySubtitle,
-                media = OnboardingMedia.Graphic { SparkFocusGraphic(it) },
-                options =
-                  listOf(
-                    OnboardingOption(
-                      id = ShutterKey.VOLUME_UP.name,
-                      title = volUpLabel,
-                      subtitle = volUpHint,
-                      badge = keyDefault,
-                    ),
-                    OnboardingOption(
-                      id = ShutterKey.VOLUME_DOWN.name,
-                      title = volDownLabel,
-                      subtitle = volDownHint,
-                    ),
-                    OnboardingOption(
-                      id = ShutterKey.ENTER.name,
-                      title = enterLabel,
-                      subtitle = enterHint,
-                    ),
-                  ),
-              )
-            )
-          ShootingStyle.HANDS_FREE ->
-            add(
-              OnboardingStep.WalkthroughStep(
-                id = STEP_HANDS_FREE,
-                eyebrow = eyebrowHandsFree,
-                title = hfTitle,
-                subtitle = hfSubtitle,
-                highlights = hfHighlights,
-                media = OnboardingMedia.Graphic { HandsFreeButtonGraphic(it) },
-              )
-            )
-        }
+        add(
+          OnboardingStep.ChoiceStep(
+            id = STEP_TIMER,
+            eyebrow = eyebrowTimer,
+            title = timerTitle,
+            subtitle = timerSubtitle,
+            media = OnboardingMedia.Graphic { TimerArcGraphic(it) },
+            options =
+              listOf(
+                OnboardingOption("0", timerOffLabel, timerOffHint, badge = keyDefault),
+                OnboardingOption("3", timer3Label, timer3Hint),
+                OnboardingOption("5", timer5Label, timer5Hint),
+                OnboardingOption("10", timer10Label, timer10Hint),
+              ),
+          )
+        )
 
-        val styleSummary =
-          when (chosenStyle) {
-            ShootingStyle.QUICK_SOLO -> soloTitle
-            ShootingStyle.GROUP_TIMER -> "$groupTitle (${chosenTimer}s)"
-            ShootingStyle.HANDS_FREE -> handsFreeTitle
+        add(
+          OnboardingStep.ChoiceStep(
+            id = STEP_KEY,
+            eyebrow = eyebrowKey,
+            title = keyTitle,
+            subtitle = keySubtitle,
+            media = OnboardingMedia.Graphic { SparkFocusGraphic(it) },
+            options =
+              listOf(
+                OnboardingOption(
+                  id = ShutterKey.VOLUME_UP.name,
+                  title = volUpLabel,
+                  subtitle = volUpHint,
+                  badge = keyDefault,
+                ),
+                OnboardingOption(
+                  id = ShutterKey.VOLUME_DOWN.name,
+                  title = volDownLabel,
+                  subtitle = volDownHint,
+                ),
+                OnboardingOption(
+                  id = ShutterKey.ENTER.name,
+                  title = enterLabel,
+                  subtitle = enterHint,
+                ),
+              ),
+          )
+        )
+
+        add(
+          OnboardingStep.WalkthroughStep(
+            id = STEP_HANDS_FREE,
+            eyebrow = eyebrowHandsFree,
+            title = hfTitle,
+            subtitle = hfSubtitle,
+            highlights = hfHighlights,
+            media = OnboardingMedia.Graphic { HandsFreeButtonGraphic(it) },
+          )
+        )
+
+        val timerSummary =
+          when (chosenTimer) {
+            3 -> timer3Label
+            5 -> timer5Label
+            10 -> timer10Label
+            else -> timerOffLabel
           }
         val phoneSummary =
           when (remoteState) {
@@ -398,7 +365,7 @@ internal fun CameraOnboardingContent(
             primaryActionLabel = readyCta,
             summaryItems =
               listOf(
-                OnboardingSummaryHighlight(summaryStyleLabel, styleSummary, OnboardingIcons.Sparkle),
+                OnboardingSummaryHighlight(summaryTimerLabel, timerSummary, OnboardingIcons.Sparkle),
                 OnboardingSummaryHighlight(summaryPhoneLabel, phoneSummary, OnboardingIcons.Check),
                 OnboardingSummaryHighlight(summaryKeyLabel, keySummary, OnboardingIcons.Shield),
               ),
@@ -423,7 +390,7 @@ private fun CameraOnboardingDarkPreview() {
       pairing = false,
       onFixBluetooth = {},
       onPairOrConnect = {},
-      onComplete = { _, _, _, _ -> },
+      onComplete = { _, _ -> },
       onSkip = {},
     )
   }
@@ -436,11 +403,11 @@ private fun CameraOnboardingLightPreview() {
     CameraOnboardingContent(
       remoteState = RemoteState.Connected(Host("Pixel 10 Pro", "AA:BB:CC:DD:EE:FF", isPhone = true)),
       hosts = listOf(Host("Pixel 10 Pro", "AA:BB:CC:DD:EE:FF", isPhone = true)),
-      settings = Settings(themeMode = AppThemeMode.LIGHT, shootingStyle = ShootingStyle.GROUP_TIMER),
+      settings = Settings(themeMode = AppThemeMode.LIGHT, timerSeconds = 10),
       pairing = false,
       onFixBluetooth = {},
       onPairOrConnect = {},
-      onComplete = { _, _, _, _ -> },
+      onComplete = { _, _ -> },
       onSkip = {},
     )
   }

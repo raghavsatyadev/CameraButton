@@ -12,12 +12,12 @@
   steps:
     - { action: launch, value: "4" }
     - { action: tap_text_optional, target: "Dismiss", note: "Self-update dialog in DevDebug" }
-    - { action: wait_for_ui_text, value: "How do you shoot?", timeout_sec: 25 }
+    - { action: wait_for_ui_text, value: "Shoot from your wrist", timeout_sec: 25 }
     - { action: assert_foreground }
     - { action: relaunch, value: "4" }
-    - { action: wait_for_ui_text, value: "How do you shoot?", timeout_sec: 25 }
+    - { action: wait_for_ui_text, value: "Shoot from your wrist", timeout_sec: 25 }
   visual_expectations:
-    - "Round Wear OS setup screen: segmented progress, artwork, WATCH SETUP eyebrow and 'How do you shoot?' fully inside the circle"
+    - "Round Wear OS setup screen: segmented progress, artwork, WATCH SETUP eyebrow and 'Shoot from your wrist' fully inside the circle"
   forbidden_visuals: &forbidden
     - "Blank white or black screen after launch"
     - "App crash dialog ('keeps stopping' / ANR)"
@@ -41,9 +41,9 @@
     - "Status screen 'Allow Bluetooth' with an edge button following the round screen"
   forbidden_visuals: *forbidden
 
-- id: camerabutton_onboarding_quick_solo
+- id: camerabutton_onboarding_trigger_key
   project_id: camerabutton
-  name: "Quick Solo path with Volume down trigger finishes and is not shown again"
+  name: "Setup with the Volume down trigger finishes and is not shown again"
   journey: onboarding
   driver: maestro
   tier: nightly
@@ -51,16 +51,16 @@
   destructive: true
   target_surface: android
   component_tags: *tags
-  maestro_flow: ".testbench/maestro/onboarding_quick_solo.yaml"
+  maestro_flow: ".testbench/maestro/onboarding_trigger_key.yaml"
   timeout_sec: 360
   visual_expectations:
-    - "Four steps: style, link your phone, pick camera trigger, watch ready summary"
+    - "Six steps: what the app does, link your phone, default countdown, pick camera trigger, hands-free tips, watch ready summary"
     - "Finishing opens the shutter screen, also after a restart"
   forbidden_visuals: *forbidden
 
-- id: camerabutton_onboarding_group_timer
+- id: camerabutton_onboarding_default_timer
   project_id: camerabutton
-  name: "Group Timer path with 10 seconds sets the shutter screen timer"
+  name: "Default countdown of 10 seconds sets the shutter screen timer"
   journey: onboarding
   driver: maestro
   tier: nightly
@@ -68,16 +68,16 @@
   destructive: true
   target_surface: android
   component_tags: *tags
-  maestro_flow: ".testbench/maestro/onboarding_group_timer.yaml"
+  maestro_flow: ".testbench/maestro/onboarding_default_timer.yaml"
   timeout_sec: 360
   visual_expectations:
-    - "'Default countdown' step offers 3, 5 and 10 seconds"
-    - "Summary reads 'Group Timer (10s)' and the shutter screen pill reads 10s"
+    - "'Default countdown' step offers Timer off, 3, 5 and 10 seconds"
+    - "Summary reads '10 seconds' and the shutter screen pill reads 10s"
   forbidden_visuals: *forbidden
 
-- id: camerabutton_onboarding_handsfree_back
+- id: camerabutton_onboarding_back
   project_id: camerabutton
-  name: "Hands-Free walkthrough, Back navigation and finish"
+  name: "Hands-free tips, Back navigation and finish"
   journey: onboarding
   driver: maestro
   tier: full_release
@@ -85,9 +85,9 @@
   destructive: true
   target_surface: android
   component_tags: *tags
-  maestro_flow: ".testbench/maestro/onboarding_handsfree_back.yaml"
+  maestro_flow: ".testbench/maestro/onboarding_back.yaml"
   timeout_sec: 420
   visual_expectations:
     - "'Ready on your wrist' walkthrough lists three tips without clipping"
-    - "Back returns step by step and the shutter screen pill reads Hands-free"
+    - "Back returns step by step and the shutter screen pill reads Solo"
   forbidden_visuals: *forbidden

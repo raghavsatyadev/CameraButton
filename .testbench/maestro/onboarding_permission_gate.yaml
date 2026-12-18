@@ -6,7 +6,7 @@ appId: ${APP_ID}
       all: deny
 - runFlow: common/dismiss_update.yaml
 - extendedWaitUntil:
-    visible: '.*How do you shoot.*'
+    visible: '.*Shoot from your wrist.*'
     timeout: 30000
 - runFlow:
     file: common/scroll_to.yaml
@@ -30,7 +30,7 @@ appId: ${APP_ID}
     env:
       TEXT: 'Continue'
 - tapOn: 'Continue'
-- assertNotVisible: 'Pick camera trigger'
+- assertNotVisible: 'Default countdown'
 - runFlow:
     file: common/scroll_to.yaml
     env:

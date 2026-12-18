@@ -4,11 +4,15 @@ appId: ${APP_ID}
 - runFlow:
     file: common/scroll_to.yaml
     env:
-      TEXT: 'Quick Solo'
+      TEXT: 'Tap once for an instant photo'
 - runFlow:
     file: common/scroll_to.yaml
     env:
-      TEXT: 'Instant shutter tap, no countdown'
+      TEXT: '3, 5 or 10 second self-timer'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Side button works hands-free'
 - runFlow:
     file: common/scroll_to.yaml
     env:
@@ -26,6 +30,15 @@ appId: ${APP_ID}
     file: common/scroll_to.yaml
     env:
       TEXT: 'Pair phone'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Continue'
+- tapOn: 'Continue'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Default countdown'
 - runFlow:
     file: common/scroll_to.yaml
     env:
@@ -60,11 +73,16 @@ appId: ${APP_ID}
 - runFlow:
     file: common/scroll_to.yaml
     env:
-      TEXT: 'Watch ready'
+      TEXT: 'Ready on your wrist'
 - runFlow:
     file: common/scroll_to.yaml
     env:
-      TEXT: 'Quick Solo'
+      TEXT: 'Continue'
+- tapOn: 'Continue'
+- runFlow:
+    file: common/scroll_to.yaml
+    env:
+      TEXT: 'Watch ready'
 - runFlow:
     file: common/scroll_to.yaml
     env:
@@ -86,4 +104,4 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: 'Take photo'
     timeout: 25000
-- assertNotVisible: '.*How do you shoot.*'
+- assertNotVisible: '.*Shoot from your wrist.*'

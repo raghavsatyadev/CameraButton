@@ -6,11 +6,11 @@ appId: ${APP_ID}
       all: allow
 - runFlow: dismiss_update.yaml
 - extendedWaitUntil:
-    visible: '.*How do you shoot.*|Take photo|Not supported|Bluetooth is off|Remote in use'
+    visible: '.*Shoot from your wrist.*|Take photo|Not supported|Bluetooth is off|Remote in use'
     timeout: 30000
 - runFlow:
     when:
-      visible: '.*How do you shoot.*'
+      visible: '.*Shoot from your wrist.*'
     commands:
       - scrollUntilVisible:
           element: 'Skip'

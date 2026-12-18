@@ -19,7 +19,7 @@
     - { action: assert_foreground }
     - { action: assert_ui_not_text, value: "Starting" }
     - action: wait_for_ui_text
-      value: "How do you shoot?|Take photo|Not supported|Bluetooth is off|Remote in use|Allow Bluetooth"
+      value: "Shoot from your wrist|Take photo|Not supported|Bluetooth is off|Remote in use|Allow Bluetooth"
       timeout_sec: 20
   visual_expectations:
     - "Round Wear OS layout: one complete screen (onboarding, shutter or Bluetooth status) with nothing clipped by the circular edge"

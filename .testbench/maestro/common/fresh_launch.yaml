@@ -6,5 +6,5 @@ appId: ${APP_ID}
       all: allow
 - runFlow: dismiss_update.yaml
 - extendedWaitUntil:
-    visible: '.*How do you shoot.*'
+    visible: '.*Shoot from your wrist.*'
     timeout: 30000

@@ -81,7 +81,7 @@ appId: ${APP_ID}
       TEXT: 'Re-run Setup Guide'
 - tapOn: 'Re-run Setup Guide'
 - extendedWaitUntil:
-    visible: 'How do you shoot\?'
+    visible: 'Shoot from your wrist'
     timeout: 15000
 - runFlow:
     file: common/scroll_to.yaml

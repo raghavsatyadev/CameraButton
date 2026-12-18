@@ -29,7 +29,7 @@ Your watch pairs as a standard Bluetooth shutter remote and triggers your phone'
 
 ## What It Does
 
-- **Setup for the way you shoot:** On first launch, pick Quick Solo, Group Timer or Hands-Free to set starting defaults. You can run the setup guide again from Settings.
+- **Short first-run setup:** See what the app does, link your phone, then set the default countdown and shutter key. You can run the setup guide again from Settings.
 - **Instant shot or self-timer:** Take a photo right away or start a 3, 5, or 10 second countdown on your wrist.
 - **Works with your phone's own camera:** Sends the key your camera app already listens for (*Volume Up*, *Volume Down*, *Enter*, or *Space*).
 - **Ready for group photos:** Holds the Bluetooth connection in the background and includes an optional keep-screen-on switch while framing shots.

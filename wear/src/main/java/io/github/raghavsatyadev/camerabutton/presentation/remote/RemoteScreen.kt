@@ -49,7 +49,6 @@ import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.bluetooth.Host
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
-import io.github.raghavsatyadev.camerabutton.data.ShootingStyle
 import io.github.raghavsatyadev.camerabutton.presentation.Countdown
 import io.github.raghavsatyadev.camerabutton.presentation.RemoteViewModel
 import io.github.raghavsatyadev.camerabutton.presentation.ShotEvent
@@ -83,7 +82,6 @@ fun RemoteScreen(viewModel: RemoteViewModel, onDevices: () -> Unit, onSettings: 
     state = state,
     countdown = countdown,
     timerSeconds = settings.timerSeconds,
-    shootingStyle = settings.shootingStyle,
     pulse = pulse,
     onShoot = viewModel::shoot,
     onTimer = viewModel::cycleTimer,
@@ -101,7 +99,6 @@ internal fun RemoteContent(
   state: RemoteState,
   countdown: Countdown?,
   timerSeconds: Int,
-  shootingStyle: ShootingStyle = ShootingStyle.QUICK_SOLO,
   pulse: Animatable<Float, AnimationVector1D>,
   onShoot: () -> Unit,
   onTimer: () -> Unit,
@@ -139,11 +136,7 @@ internal fun RemoteContent(
           horizontalArrangement = Arrangement.spacedBy(8.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          ModeTimerPill(
-            timerSeconds = timerSeconds,
-            shootingStyle = shootingStyle,
-            onClick = onTimer,
-          )
+          ModeTimerPill(timerSeconds = timerSeconds, onClick = onTimer)
           val settingsInteraction = remember { MutableInteractionSource() }
           val settingsScale = rememberPressScale(settingsInteraction, pressedScale = 0.88f)
           FilledTonalIconButton(
@@ -294,13 +287,9 @@ private fun StatusChip(state: RemoteState, onClick: () -> Unit, modifier: Modifi
   )
 }
 
-/** Compact pill showing active timer (`3s`/`5s`/`10s`) or chosen shooting style; tap cycles timer. */
+/** Compact pill showing active timer (`3s`/`5s`/`10s`) or "Solo" without one; tap cycles timer. */
 @Composable
-private fun ModeTimerPill(
-  timerSeconds: Int,
-  shootingStyle: ShootingStyle,
-  onClick: () -> Unit,
-) {
+private fun ModeTimerPill(timerSeconds: Int, onClick: () -> Unit) {
   val timerActive = timerSeconds > 0
   val colorSpring = spring<Color>(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)
   val container by
@@ -320,11 +309,8 @@ private fun ModeTimerPill(
       label = "modePillContent",
     )
   val label =
-    when {
-      timerActive -> stringResource(R.string.timer_short, timerSeconds)
-      shootingStyle == ShootingStyle.HANDS_FREE -> stringResource(R.string.mode_hands_free_short)
-      else -> stringResource(R.string.mode_solo_short)
-    }
+    if (timerActive) stringResource(R.string.timer_short, timerSeconds)
+    else stringResource(R.string.mode_solo_short)
   CompactButton(
     onClick = onClick,
     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
