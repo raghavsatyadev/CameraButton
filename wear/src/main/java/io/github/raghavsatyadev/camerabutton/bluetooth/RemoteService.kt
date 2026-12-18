@@ -63,7 +63,7 @@ class RemoteService : Service() {
         PendingIntent.FLAG_IMMUTABLE,
       )
     return NotificationCompat.Builder(this, CHANNEL)
-      .setSmallIcon(R.drawable.ic_shutter)
+      .setSmallIcon(R.drawable.ic_stat_camerabutton)
       .setContentTitle(getString(R.string.notification_title))
       .setContentText(getString(R.string.notification_text, host.name))
       .setContentIntent(open)
