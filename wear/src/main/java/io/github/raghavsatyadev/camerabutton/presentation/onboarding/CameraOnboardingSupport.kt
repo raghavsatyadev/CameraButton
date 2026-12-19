@@ -387,13 +387,17 @@ internal fun Context.canAdvertise(): Boolean =
       PackageManager.PERMISSION_GRANTED
 
 internal fun Context.openAppSettings() {
-  startActivity(
+  val intent =
     Intent(
         AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS,
         Uri.fromParts("package", packageName, null),
       )
       .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-  )
+  try {
+    startActivity(intent)
+  } catch (_: ActivityNotFoundException) {
+    runCatching { startActivity(Intent(AndroidSettings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+  }
 }
 
 internal fun Context.openBluetoothSettings() {

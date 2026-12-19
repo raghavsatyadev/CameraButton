@@ -111,10 +111,14 @@ fun StatusScreen(state: RemoteState, onRetry: () -> Unit) {
 }
 
 private fun Context.openAppSettings() {
-  startActivity(
+  val intent =
     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
       .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-  )
+  try {
+    startActivity(intent)
+  } catch (_: ActivityNotFoundException) {
+    runCatching { startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+  }
 }
 
 @Composable

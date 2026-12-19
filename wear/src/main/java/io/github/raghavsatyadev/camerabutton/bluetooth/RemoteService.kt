@@ -31,6 +31,13 @@ class RemoteService : Service() {
     }
     val host = (remote.state.value as? RemoteState.Connected)?.host
     if (host == null) {
+      // Android requires startForeground() after startForegroundService() even when stopping immediately.
+      ServiceCompat.startForeground(
+        this,
+        NOTIFICATION_ID,
+        notification(null),
+        ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE,
+      )
       stopSelf()
       return START_NOT_STICKY
     }
@@ -43,7 +50,7 @@ class RemoteService : Service() {
     return START_NOT_STICKY
   }
 
-  private fun notification(host: Host): android.app.Notification {
+  private fun notification(host: Host?): android.app.Notification {
     val manager = getSystemService(NotificationManager::class.java)
     manager.createNotificationChannel(
       NotificationChannel(CHANNEL, getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW)
@@ -55,22 +62,26 @@ class RemoteService : Service() {
         Intent(this, MainActivity::class.java),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
       )
-    val disconnect =
-      PendingIntent.getService(
-        this,
-        1,
-        Intent(this, RemoteService::class.java).setAction(ACTION_DISCONNECT),
-        PendingIntent.FLAG_IMMUTABLE,
-      )
-    return NotificationCompat.Builder(this, CHANNEL)
-      .setSmallIcon(R.drawable.ic_stat_camerabutton)
-      .setContentTitle(getString(R.string.notification_title))
-      .setContentText(getString(R.string.notification_text, host.name))
-      .setContentIntent(open)
-      .addAction(R.drawable.ic_bluetooth, getString(R.string.action_disconnect), disconnect)
-      .setOngoing(true)
-      .setCategory(NotificationCompat.CATEGORY_SERVICE)
-      .build()
+    val builder =
+      NotificationCompat.Builder(this, CHANNEL)
+        .setSmallIcon(R.drawable.ic_stat_camerabutton)
+        .setContentTitle(getString(R.string.notification_title))
+        .setContentIntent(open)
+        .setOngoing(true)
+        .setCategory(NotificationCompat.CATEGORY_SERVICE)
+    if (host != null) {
+      val disconnect =
+        PendingIntent.getService(
+          this,
+          1,
+          Intent(this, RemoteService::class.java).setAction(ACTION_DISCONNECT),
+          PendingIntent.FLAG_IMMUTABLE,
+        )
+      builder
+        .setContentText(getString(R.string.notification_text, host.name))
+        .addAction(R.drawable.ic_bluetooth, getString(R.string.action_disconnect), disconnect)
+    }
+    return builder.build()
   }
 
   companion object {

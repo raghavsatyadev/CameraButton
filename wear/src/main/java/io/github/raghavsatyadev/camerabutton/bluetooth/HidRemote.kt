@@ -180,8 +180,14 @@ class HidRemote(
   }
 
   fun disconnect() {
+    connectTimeout?.cancel()
     val device = hid ?: return
     if (!hasConnectPermission()) return
+    val connecting = _state.value as? RemoteState.Connecting
+    if (connecting != null) {
+      adapter?.let { bt -> runCatching { device.disconnect(bt.getRemoteDevice(connecting.host.address)) } }
+      _state.value = RemoteState.Ready
+    }
     device.connectedDevices.forEach { device.disconnect(it) }
   }
 
@@ -195,11 +201,11 @@ class HidRemote(
     if (!hasConnectPermission()) return false
     val target = bt.getRemoteDevice(address)
     hid?.takeIf { target in it.connectedDevices }?.disconnect(target)
-    scope.launch { settings.clearLastHost(address) }
     val removed =
       runCatching { target.javaClass.getMethod("removeBond").invoke(target) as Boolean }
         .onFailure { Log.w(TAG, "removeBond is not available", it) }
         .getOrDefault(false)
+    if (removed) scope.launch { settings.clearLastHost(address) }
     Log.i(TAG, "unpair $address removed=$removed")
     refreshHosts()
     return removed
