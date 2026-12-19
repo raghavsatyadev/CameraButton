@@ -43,6 +43,7 @@ import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowState
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingMediaStage
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingSegmentedProgress
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingSetupStatus
+import io.github.raghavsatyadev.appkit.onboarding.OnboardingStep
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingStepBody
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveAppTheme
@@ -70,6 +71,7 @@ internal data class SetupRowState(
  * Bridges CameraButton's Wear Material 3 palette into AppKit's Material 3 Expressive theme so
  * [io.github.raghavsatyadev.appkit.onboarding.CompactOnboardingScaffold] matches the watch's
  * shutter-red OLED dark and pale-violet light themes.
+ * Finished rows use the blue container, because the red one reads as an error.
  */
 @Composable
 internal fun CameraOnboardingM3Theme(darkTheme: Boolean, content: @Composable () -> Unit) {
@@ -79,8 +81,8 @@ internal fun CameraOnboardingM3Theme(darkTheme: Boolean, content: @Composable ()
       darkColorScheme(
         primary = wear.primary,
         onPrimary = wear.onPrimary,
-        primaryContainer = wear.primaryContainer,
-        onPrimaryContainer = wear.onPrimaryContainer,
+        primaryContainer = wear.tertiaryContainer,
+        onPrimaryContainer = wear.onTertiaryContainer,
         secondary = wear.secondary,
         onSecondary = wear.onSecondary,
         secondaryContainer = wear.secondaryContainer,
@@ -110,8 +112,8 @@ internal fun CameraOnboardingM3Theme(darkTheme: Boolean, content: @Composable ()
       lightColorScheme(
         primary = wear.primary,
         onPrimary = wear.onPrimary,
-        primaryContainer = wear.primaryContainer,
-        onPrimaryContainer = wear.onPrimaryContainer,
+        primaryContainer = wear.tertiaryContainer,
+        onPrimaryContainer = wear.onTertiaryContainer,
         secondary = wear.secondary,
         onSecondary = wear.onSecondary,
         secondaryContainer = wear.secondaryContainer,
@@ -225,7 +227,10 @@ internal fun WearOnboardingScaffold(
           step = step,
           answers = state.answers,
           onSelectOption = state::selectOption,
-          modifier = Modifier.fillMaxWidth(),
+          // Plain text needs more room from the round bezel than the setup cards do.
+          modifier =
+            Modifier.fillMaxWidth()
+              .padding(horizontal = if (step is OnboardingStep.WalkthroughStep) 16.dp else 0.dp),
         )
       }
 
@@ -239,7 +244,15 @@ internal fun WearOnboardingScaffold(
           },
           enabled = state.canAdvance,
           modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-          label = { WearText(ctaLabel, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+          label = {
+            WearText(
+              ctaLabel,
+              modifier = Modifier.fillMaxWidth(),
+              textAlign = TextAlign.Center,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+            )
+          },
         )
       }
 

@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFeature
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingSetupItem
+import io.github.raghavsatyadev.appkit.onboarding.OnboardingSetupStatus
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingStep
 import io.github.raghavsatyadev.appkit.onboarding.rememberOnboardingFlowState
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
@@ -164,7 +165,7 @@ private fun connectStep(
     title = stringResource(R.string.onboarding_bt_title),
     subtitle = stringResource(R.string.onboarding_bt_subtitle),
     items =
-      listOf(
+      listOfNotNull(
         OnboardingSetupItem(
           id = "bt_access",
           title = stringResource(R.string.onboarding_bt_item_title),
@@ -176,13 +177,15 @@ private fun connectStep(
           onAction = onFixBluetooth,
         ),
         OnboardingSetupItem(
-          id = "phone_pair",
-          title = stringResource(R.string.onboarding_pair_item_title),
-          subtitle = pair.subtitle,
-          actionLabel = pair.actionLabel,
-          status = pair.status,
-          onAction = onPairOrConnect,
-        ),
+            id = "phone_pair",
+            title = stringResource(R.string.onboarding_pair_item_title),
+            subtitle = pair.subtitle,
+            actionLabel = pair.actionLabel,
+            status = pair.status,
+            onAction = onPairOrConnect,
+          )
+          // Pairing works only once the watch's own Bluetooth remote is running.
+          .takeIf { bluetooth.status == OnboardingSetupStatus.Completed },
       ),
   )
 }
