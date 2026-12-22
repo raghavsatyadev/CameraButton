@@ -51,6 +51,7 @@ internal fun MacrobenchmarkScope.grantRuntimePermissions() {
 internal fun MacrobenchmarkScope.coldStart() {
   pressHome()
   startAndWait()
+  clickLabel("Skip") // the first-run guide, on a fresh install
   waitForFirstScreen()
 }
 
