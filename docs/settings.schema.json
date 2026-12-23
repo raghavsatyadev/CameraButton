@@ -39,6 +39,13 @@
       "type": "boolean",
       "description": "Keep the watch screen on while the remote is open. Default true."
     },
+    "themeMode": {
+      "enum": [
+        "DARK",
+        "LIGHT"
+      ],
+      "description": "App appearance. Default DARK."
+    },
     "lastHostAddress": {
       "type": [
         "string",

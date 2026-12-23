@@ -1,9 +1,11 @@
 package io.github.raghavsatyadev.camerabutton.data
 
 import android.content.Context
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -22,7 +24,11 @@ data class Settings(
   val onboardingCompleted: Boolean = false,
 )
 
-private val Context.dataStore by preferencesDataStore(name = "settings")
+private val Context.dataStore by
+  preferencesDataStore(
+    name = "settings",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+  )
 
 class SettingsRepository(context: Context) {
   private val store = context.applicationContext.dataStore

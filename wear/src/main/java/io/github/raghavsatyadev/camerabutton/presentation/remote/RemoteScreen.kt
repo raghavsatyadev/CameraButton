@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,14 +34,15 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.CompactButton
-import androidx.wear.compose.material3.FilledTonalIconButton
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
@@ -125,7 +127,7 @@ internal fun RemoteContent(
         ) {
           val shutterSize = minOf(maxWidth * 0.64f, maxHeight).coerceAtLeast(72.dp)
           ShutterButton(
-            enabled = state is RemoteState.Connected,
+            enabled = state is RemoteState.Connected || countdown != null,
             countdown = countdown,
             pulse = pulse,
             onClick = onShoot,
@@ -133,32 +135,43 @@ internal fun RemoteContent(
           )
         }
         Row(
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          horizontalArrangement = Arrangement.spacedBy(2.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
           ModeTimerPill(timerSeconds = timerSeconds, onClick = onTimer)
           val settingsInteraction = remember { MutableInteractionSource() }
           val settingsScale = rememberPressScale(settingsInteraction, pressedScale = 0.88f)
-          FilledTonalIconButton(
-            onClick = onSettings,
-            interactionSource = settingsInteraction,
-            shapes = IconButtonDefaults.animatedShapes(),
-            colors =
-              IconButtonDefaults.filledTonalIconButtonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-              ),
+          val settingsLabel = stringResource(R.string.settings)
+          Box(
+            contentAlignment = Alignment.Center,
             modifier =
-              Modifier.size(bottomButtonSize).graphicsLayer {
-                scaleX = settingsScale.value
-                scaleY = settingsScale.value
-              },
+              Modifier.size(48.dp)
+                .clickable(
+                  interactionSource = settingsInteraction,
+                  indication = null,
+                  role = Role.Button,
+                  onClick = onSettings,
+                )
+                .semantics { contentDescription = settingsLabel },
           ) {
-            Icon(
-              painter = painterResource(R.drawable.ic_settings),
-              contentDescription = stringResource(R.string.settings),
-              modifier = Modifier.size(bottomIconSize),
-            )
+            Box(
+              contentAlignment = Alignment.Center,
+              modifier =
+                Modifier.size(bottomButtonSize)
+                  .graphicsLayer {
+                    scaleX = settingsScale.value
+                    scaleY = settingsScale.value
+                  }
+                  .clip(CircleShape)
+                  .background(MaterialTheme.colorScheme.surfaceContainerLow),
+            ) {
+              Icon(
+                painter = painterResource(R.drawable.ic_settings),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(bottomIconSize),
+              )
+            }
           }
         }
       }
@@ -311,8 +324,12 @@ private fun ModeTimerPill(timerSeconds: Int, onClick: () -> Unit) {
   val label =
     if (timerActive) stringResource(R.string.timer_short, timerSeconds)
     else stringResource(R.string.mode_solo_short)
+  val a11yDescription =
+    if (timerActive) stringResource(R.string.timer_seconds, timerSeconds)
+    else stringResource(R.string.timer_off)
   CompactButton(
     onClick = onClick,
+    modifier = Modifier.semantics { contentDescription = a11yDescription },
     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
     colors =
       ButtonDefaults.filledTonalButtonColors(
@@ -323,7 +340,7 @@ private fun ModeTimerPill(timerSeconds: Int, onClick: () -> Unit) {
     icon = {
       Icon(
         painter = painterResource(R.drawable.ic_timer),
-        contentDescription = stringResource(R.string.settings_timer),
+        contentDescription = null,
         modifier = Modifier.size(15.dp),
       )
     },

@@ -3,50 +3,65 @@ package io.github.raghavsatyadev.camerabutton.bluetooth
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.LifecycleService
+import androidx.lifecycle.lifecycleScope
 import io.github.raghavsatyadev.camerabutton.CameraButtonApp
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.presentation.MainActivity
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 /**
  * Keeps the process alive while a phone is connected, so the link survives the watch screen
  * turning off or the user leaving the app. Shows who is connected and offers Disconnect.
  */
-class RemoteService : Service() {
-  override fun onBind(intent: Intent?): IBinder? = null
+class RemoteService : LifecycleService() {
+  private var observer: Job? = null
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    super.onStartCommand(intent, flags, startId)
     val remote = (application as CameraButtonApp).remote
     if (intent?.action == ACTION_DISCONNECT) {
       remote.disconnect()
+      if (remote.state.value !is RemoteState.Connected) stopSelf()
       return START_NOT_STICKY
     }
     val host = (remote.state.value as? RemoteState.Connected)?.host
-    if (host == null) {
-      // Android requires startForeground() after startForegroundService() even when stopping immediately.
-      ServiceCompat.startForeground(
-        this,
-        NOTIFICATION_ID,
-        notification(null),
-        ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE,
-      )
-      stopSelf()
-      return START_NOT_STICKY
-    }
+    // Android requires startForeground() after startForegroundService() even when stopping immediately.
     ServiceCompat.startForeground(
       this,
       NOTIFICATION_ID,
       notification(host),
       ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE,
     )
+    if (host == null) {
+      stopSelf()
+      return START_NOT_STICKY
+    }
+    if (observer == null) {
+      observer =
+        lifecycleScope.launch {
+          remote.state.collect { state ->
+            if (state is RemoteState.Connected) {
+              ServiceCompat.startForeground(
+                this@RemoteService,
+                NOTIFICATION_ID,
+                notification(state.host),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE,
+              )
+            } else {
+              stopSelf()
+            }
+          }
+        }
+    }
     return START_NOT_STICKY
   }
 
@@ -90,13 +105,10 @@ class RemoteService : Service() {
     private const val NOTIFICATION_ID = 1
     private const val ACTION_DISCONNECT = "disconnect"
 
-    /** Starts the service when [state] is connected and stops it otherwise. */
+    /** Starts the service when [state] is connected; the service stops itself once disconnected. */
     fun sync(context: Context, state: RemoteState) {
+      if (state !is RemoteState.Connected) return
       val intent = Intent(context, RemoteService::class.java)
-      if (state !is RemoteState.Connected) {
-        context.stopService(intent)
-        return
-      }
       try {
         ContextCompat.startForegroundService(context, intent)
       } catch (e: IllegalStateException) {

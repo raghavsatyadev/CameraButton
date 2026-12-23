@@ -3,6 +3,7 @@ package io.github.raghavsatyadev.camerabutton.data
 import io.github.raghavsatyadev.appkit.settings.SettingsImportResult
 import io.github.raghavsatyadev.appkit.settings.SettingsTransferEnvelope
 import io.github.raghavsatyadev.appkit.settings.jsonFields
+import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.camerabutton.bluetooth.ShutterKey
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
@@ -28,6 +29,7 @@ class SettingsTransfer(private val repository: SettingsRepository) {
           "shutterKey" to JsonPrimitive(s.shutterKey.name),
           "timerSeconds" to JsonPrimitive(s.timerSeconds),
           "keepScreenOn" to JsonPrimitive(s.keepScreenOn),
+          "themeMode" to JsonPrimitive(s.themeMode.toStorage()),
           "lastHostAddress" to (s.lastHostAddress?.let(::JsonPrimitive) ?: JsonNull),
         )
       )
@@ -63,6 +65,9 @@ class SettingsTransfer(private val repository: SettingsRepository) {
         writes += { repository.setTimerSeconds(seconds) }
       }
       boolean("keepScreenOn") { on -> writes += { repository.setKeepScreenOn(on) } }
+      string("themeMode", oneOf = AppThemeMode.entries.map { it.toStorage() }) { name ->
+        writes += { repository.setThemeMode(AppThemeMode.fromStorage(name)) }
+      }
       custom(
         "lastHostAddress",
         expected = "null or a Bluetooth address like AA:BB:CC:DD:EE:FF",

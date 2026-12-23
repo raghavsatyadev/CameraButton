@@ -5,5 +5,6 @@
   "shutterKey": "VOLUME_UP",
   "timerSeconds": 3,
   "keepScreenOn": true,
+  "themeMode": "DARK",
   "lastHostAddress": null
 }

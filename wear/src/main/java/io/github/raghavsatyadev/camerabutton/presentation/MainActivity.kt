@@ -14,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.raghavsatyadev.appkit.theme.ThemeRevealHost
 import io.github.raghavsatyadev.camerabutton.CameraButtonApp
+import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteService
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
 import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
 import kotlinx.coroutines.flow.combine
@@ -49,7 +50,9 @@ class MainActivity : ComponentActivity() {
 
   override fun onStart() {
     super.onStart()
-    (application as CameraButtonApp).remote.setUiVisible(true)
+    val remote = (application as CameraButtonApp).remote
+    remote.setUiVisible(true)
+    RemoteService.sync(this, remote.state.value)
   }
 
   // registerApp only succeeds in the foreground, so retry once the activity is actually resumed.

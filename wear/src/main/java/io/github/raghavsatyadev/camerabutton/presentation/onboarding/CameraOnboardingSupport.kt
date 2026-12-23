@@ -11,6 +11,7 @@ import android.os.Build
 import android.provider.Settings as AndroidSettings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,13 +31,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
+import androidx.wear.compose.foundation.SwipeToDismissValue
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.foundation.rememberSwipeToDismissBoxState
 import androidx.wear.compose.material3.Button as WearButton
 import androidx.wear.compose.material3.ButtonDefaults as WearButtonDefaults
 import androidx.wear.compose.material3.CompactButton
 import androidx.wear.compose.material3.MaterialTheme as WearMaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.SwipeToDismissBox
 import androidx.wear.compose.material3.Text as WearText
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowLabels
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowState
@@ -163,129 +170,156 @@ internal fun WearOnboardingScaffold(
 
   LaunchedEffect(state.currentStepIndex) { listState.scrollToItem(0) }
 
-  ScreenScaffold(scrollState = listState, modifier = modifier) { contentPadding ->
-    TransformingLazyColumn(
-      state = listState,
-      contentPadding = contentPadding,
-      verticalArrangement = Arrangement.spacedBy(10.dp),
-      horizontalAlignment = Alignment.CenterHorizontally,
-      modifier = Modifier.fillMaxSize().background(WearMaterialTheme.colorScheme.background),
-    ) {
-      item(key = "progress") {
-        OnboardingSegmentedProgress(
-          currentIndex = state.currentStepIndex,
-          stepCount = state.stepCount,
-          contentDescription =
-            labels.stepOf(state.currentStepIndex + 1, state.stepCount.coerceAtLeast(1)),
-          modifier = Modifier.fillMaxWidth(0.68f).padding(top = 4.dp),
-        )
-      }
+  NavigationBackHandler(
+    state = rememberNavigationEventState(NavigationEventInfo.None),
+    isBackEnabled = state.canGoBack,
+    onBackCompleted = { state.back() },
+  )
 
-      if (step.media != null) {
-        item(key = "media-${step.id}") {
-          OnboardingMediaStage(
-            media = step.media!!,
-            compact = true,
-            modifier = Modifier.fillMaxWidth().height(88.dp),
+  val scaffold: @Composable () -> Unit = {
+    ScreenScaffold(scrollState = listState, modifier = modifier) { contentPadding ->
+      TransformingLazyColumn(
+        state = listState,
+        contentPadding = contentPadding,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.fillMaxSize().background(WearMaterialTheme.colorScheme.background),
+      ) {
+        item(key = "progress") {
+          OnboardingSegmentedProgress(
+            currentIndex = state.currentStepIndex,
+            stepCount = state.stepCount,
+            contentDescription =
+              labels.stepOf(state.currentStepIndex + 1, state.stepCount.coerceAtLeast(1)),
+            modifier = Modifier.fillMaxWidth(0.68f).padding(top = 4.dp),
           )
         }
-      }
 
-      item(key = "header-${step.id}") {
-        Column(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-          verticalArrangement = Arrangement.spacedBy(4.dp),
-          horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-          if (!step.eyebrow.isNullOrBlank()) {
-            WearText(
-              text = step.eyebrow!!.uppercase(),
-              style = WearMaterialTheme.typography.labelSmall,
-              color = WearMaterialTheme.colorScheme.primary,
-              textAlign = TextAlign.Center,
-            )
-          }
-          WearText(
-            text = step.title,
-            style = WearMaterialTheme.typography.titleMedium,
-            color = WearMaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-          )
-          if (step.subtitle.isNotBlank()) {
-            WearText(
-              text = step.subtitle,
-              style = WearMaterialTheme.typography.bodySmall,
-              color = WearMaterialTheme.colorScheme.onSurfaceVariant,
-              textAlign = TextAlign.Center,
+        if (step.media != null) {
+          item(key = "media-${step.id}") {
+            OnboardingMediaStage(
+              media = step.media!!,
+              compact = true,
+              modifier = Modifier.fillMaxWidth().height(88.dp),
             )
           }
         }
-      }
 
-      item(key = "body-${step.id}") {
-        OnboardingStepBody(
-          step = step,
-          answers = state.answers,
-          onSelectOption = state::selectOption,
-          // Plain text needs more room from the round bezel than the setup cards do.
-          modifier =
-            Modifier.fillMaxWidth()
-              .padding(horizontal = if (step is OnboardingStep.WalkthroughStep) 16.dp else 0.dp),
-        )
-      }
-
-      item(key = "cta-${step.id}") {
-        WearButton(
-          onClick = {
-            haptics.performHapticFeedback(
-              if (state.isLastStep) HapticFeedbackType.Confirm else HapticFeedbackType.SegmentTick
-            )
-            state.advance()
-          },
-          enabled = state.canAdvance,
-          modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-          label = {
-            WearText(
-              ctaLabel,
-              modifier = Modifier.fillMaxWidth(),
-              textAlign = TextAlign.Center,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-          },
-        )
-      }
-
-      if (state.canGoBack || (onSkip != null && !state.isLastStep)) {
-        item(key = "secondary-${step.id}") {
-          Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
+        item(key = "header-${step.id}") {
+          Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
           ) {
-            if (state.canGoBack) {
-              CompactButton(
-                onClick = {
-                  haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                  state.back()
-                },
-                colors = WearButtonDefaults.childButtonColors(),
-                label = { WearText(labels.back, maxLines = 1) },
+            if (!step.eyebrow.isNullOrBlank()) {
+              WearText(
+                text = step.eyebrow!!.uppercase(),
+                style = WearMaterialTheme.typography.labelSmall,
+                color = WearMaterialTheme.colorScheme.primary,
+                textAlign = TextAlign.Center,
               )
             }
-            if (onSkip != null && !state.isLastStep) {
-              CompactButton(
-                onClick = {
-                  haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                  onSkip()
-                },
-                colors = WearButtonDefaults.childButtonColors(),
-                label = { WearText(labels.skip, maxLines = 1) },
+            WearText(
+              text = step.title,
+              style = WearMaterialTheme.typography.titleMedium,
+              color = WearMaterialTheme.colorScheme.onSurface,
+              textAlign = TextAlign.Center,
+            )
+            if (step.subtitle.isNotBlank()) {
+              WearText(
+                text = step.subtitle,
+                style = WearMaterialTheme.typography.bodySmall,
+                color = WearMaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
               )
+            }
+          }
+        }
+
+        item(key = "body-${step.id}") {
+          OnboardingStepBody(
+            step = step,
+            answers = state.answers,
+            onSelectOption = state::selectOption,
+            // Plain text needs more room from the round bezel than the setup cards do.
+            modifier =
+              Modifier.fillMaxWidth()
+                .padding(horizontal = if (step is OnboardingStep.WalkthroughStep) 16.dp else 0.dp),
+          )
+        }
+
+        item(key = "cta-${step.id}") {
+          WearButton(
+            onClick = {
+              haptics.performHapticFeedback(
+                if (state.isLastStep) HapticFeedbackType.Confirm else HapticFeedbackType.SegmentTick
+              )
+              state.advance()
+            },
+            enabled = state.canAdvance,
+            modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+            label = {
+              WearText(
+                ctaLabel,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
+            },
+          )
+        }
+
+        if (state.canGoBack || (onSkip != null && !state.isLastStep)) {
+          item(key = "secondary-${step.id}") {
+            Row(
+              horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              if (state.canGoBack) {
+                CompactButton(
+                  onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                    state.back()
+                  },
+                  colors = WearButtonDefaults.childButtonColors(),
+                  label = { WearText(labels.back, maxLines = 1) },
+                )
+              }
+              if (onSkip != null && !state.isLastStep) {
+                CompactButton(
+                  onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                    onSkip()
+                  },
+                  colors = WearButtonDefaults.childButtonColors(),
+                  label = { WearText(labels.skip, maxLines = 1) },
+                )
+              }
             }
           }
         }
       }
     }
+  }
+
+  if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+    val swipeState = rememberSwipeToDismissBoxState()
+    LaunchedEffect(state.currentStepIndex) { swipeState.snapTo(SwipeToDismissValue.Default) }
+    SwipeToDismissBox(
+      state = swipeState,
+      onDismissed = { state.back() },
+      userSwipeEnabled = state.canGoBack,
+      contentKey = step.id,
+    ) { isBackground ->
+      if (isBackground) {
+        Box(Modifier.fillMaxSize().background(WearMaterialTheme.colorScheme.background))
+      } else {
+        scaffold()
+      }
+    }
+  } else {
+    scaffold()
   }
 }
 
@@ -334,8 +368,9 @@ internal fun bluetoothSetupCopy(state: RemoteState): SetupRowState =
   }
 
 @Composable
-internal fun pairSetupCopy(state: RemoteState, hosts: List<Host>, pairing: Boolean): SetupRowState =
-  when {
+internal fun pairSetupCopy(state: RemoteState, hosts: List<Host>, pairing: Boolean): SetupRowState {
+  val firstPhone = hosts.firstOrNull { it.isPhone }
+  return when {
     state is RemoteState.Connected ->
       SetupRowState(
         subtitle = stringResource(R.string.onboarding_pair_item_connected, state.host.name),
@@ -354,9 +389,9 @@ internal fun pairSetupCopy(state: RemoteState, hosts: List<Host>, pairing: Boole
         actionLabel = stringResource(R.string.onboarding_pair_action),
         status = OnboardingSetupStatus.InProgress,
       )
-    hosts.isNotEmpty() ->
+    firstPhone != null ->
       SetupRowState(
-        subtitle = stringResource(R.string.onboarding_pair_item_saved, hosts.first().name),
+        subtitle = stringResource(R.string.onboarding_pair_item_saved, firstPhone.name),
         actionLabel = stringResource(R.string.onboarding_connect_action),
         status = OnboardingSetupStatus.Pending,
       )
@@ -367,6 +402,7 @@ internal fun pairSetupCopy(state: RemoteState, hosts: List<Host>, pairing: Boole
         status = OnboardingSetupStatus.Pending,
       )
   }
+}
 
 internal fun launchDiscoverable(context: Context, launch: (Intent) -> Unit) {
   val intent =

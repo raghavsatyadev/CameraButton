@@ -33,15 +33,16 @@ fun DevicesScreen(viewModel: RemoteViewModel) {
   val context = LocalContext.current
   val state by viewModel.state.collectAsStateWithLifecycle()
   val hosts by viewModel.hosts.collectAsStateWithLifecycle()
-  var pairing by remember { mutableStateOf(false) }
+  val pairing by viewModel.pairing.collectAsStateWithLifecycle()
   var unpairing by remember { mutableStateOf<Host?>(null) }
   val listState = rememberTransformingLazyColumnState()
 
   val discoverable =
     rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
       // The system answers with the granted duration, or RESULT_CANCELED if the user said no.
-      pairing = it.resultCode != Activity.RESULT_CANCELED
-      if (pairing) viewModel.startPairing(it.resultCode.takeIf { s -> s > 0 } ?: DISCOVERABLE_SECONDS)
+      if (it.resultCode != Activity.RESULT_CANCELED) {
+        viewModel.startPairing(it.resultCode.takeIf { s -> s > 0 } ?: DISCOVERABLE_SECONDS)
+      }
     }
 
   fun startPairing() {
@@ -65,7 +66,6 @@ fun DevicesScreen(viewModel: RemoteViewModel) {
 
   // The pairing steps sit above the list; bring them into view as soon as pairing starts.
   LaunchedEffect(pairing) { if (pairing) listState.animateScrollToItem(0) }
-  LaunchedEffect(state) { if (state is RemoteState.Connected) pairing = false }
 
   DevicesContent(
     state = state,

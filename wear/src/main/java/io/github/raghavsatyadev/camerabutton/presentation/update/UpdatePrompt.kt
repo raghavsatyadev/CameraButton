@@ -1,17 +1,27 @@
 package io.github.raghavsatyadev.camerabutton.presentation.update
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.material3.AlertDialog
 import androidx.wear.compose.material3.AlertDialogDefaults
+import androidx.wear.compose.material3.CircularProgressIndicator
+import androidx.wear.compose.material3.LinearProgressIndicator
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
@@ -43,24 +53,57 @@ internal fun UpdateDialog(state: AppUpdateState, onConfirm: () -> Unit, onDismis
       else -> null
     }
   val failed = state is AppUpdateState.Failed
-  // Keep the last version so the title does not blank out while the dialog fades away.
+  // Keep the last version, mode, and progress so the dialog does not blank out while fading away.
   val lastVersion = remember { mutableStateOf(version) }
-  SideEffect { if (version != null) lastVersion.value = version }
-  val body =
-    when (state) {
-      is AppUpdateState.Downloading -> R.string.update_downloading
-      is AppUpdateState.Failed -> R.string.update_failed
-      else -> R.string.update_body
-    }
-  AlertDialog(
-    visible = version != null || (failed && lastVersion.value != null),
-    onDismissRequest = onDismiss,
-    title = { Text(stringResource(R.string.update_title, (version ?: lastVersion.value).orEmpty())) },
-    text = { Text(stringResource(body), textAlign = TextAlign.Center) },
-    // install() ignores taps while a download is running.
-    confirmButton = { AlertDialogDefaults.ConfirmButton(onClick = onConfirm) },
-    dismissButton = { AlertDialogDefaults.DismissButton(onClick = onDismiss) },
-  )
+  val lastDownloading = remember { mutableStateOf(false) }
+  val lastProgress = remember { mutableStateOf<Float?>(null) }
+  val isVisible = version != null || (failed && lastVersion.value != null)
+  SideEffect {
+    if (version != null) lastVersion.value = version
+    if (isVisible) lastDownloading.value = state is AppUpdateState.Downloading
+    if (state is AppUpdateState.Downloading) lastProgress.value = state.progress?.coerceIn(0f, 1f)
+  }
+  val titleText = stringResource(R.string.update_title, (version ?: lastVersion.value).orEmpty())
+  val showDownloading = if (isVisible) state is AppUpdateState.Downloading else lastDownloading.value
+  if (showDownloading) {
+    val progress =
+      if (state is AppUpdateState.Downloading) state.progress?.coerceIn(0f, 1f)
+      else lastProgress.value
+    AlertDialog(
+      visible = isVisible,
+      onDismissRequest = onDismiss,
+      title = { Text(titleText) },
+      text = {
+        Column(
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+          modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+        ) {
+          Text(stringResource(R.string.update_downloading), textAlign = TextAlign.Center)
+          if (progress != null) {
+            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+          } else {
+            CircularProgressIndicator(modifier = Modifier.size(28.dp))
+          }
+        }
+      },
+      edgeButton = {
+        AlertDialogDefaults.EdgeButton(onClick = onDismiss) {
+          Text(stringResource(R.string.action_cancel))
+        }
+      },
+    )
+  } else {
+    val body = if (failed) R.string.update_failed else R.string.update_body
+    AlertDialog(
+      visible = isVisible,
+      onDismissRequest = onDismiss,
+      title = { Text(titleText) },
+      text = { Text(stringResource(body), textAlign = TextAlign.Center) },
+      confirmButton = { AlertDialogDefaults.ConfirmButton(onClick = onConfirm) },
+      dismissButton = { AlertDialogDefaults.DismissButton(onClick = onDismiss) },
+    )
+  }
 }
 
 @WearPreviewDevices

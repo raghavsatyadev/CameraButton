@@ -30,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.CircularProgressIndicator
 import androidx.wear.compose.material3.FilledIconButton
@@ -84,6 +86,7 @@ fun ShutterButton(
         strokeWidth = 6.dp,
       )
     }
+    val cancelTimerLabel = stringResource(R.string.cancel_timer)
     FilledIconButton(
       onClick = onClick,
       enabled = enabled,
@@ -95,11 +98,14 @@ fun ShutterButton(
           contentColor = MaterialTheme.colorScheme.onPrimary,
         ),
       modifier =
-        Modifier.fillMaxSize().padding(8.dp).graphicsLayer {
-          val scale = combinedScale(pulse.value, pressScale.value)
-          scaleX = scale
-          scaleY = scale
-        },
+        Modifier.fillMaxSize()
+          .padding(8.dp)
+          .semantics { if (countdown != null) onClick(label = cancelTimerLabel, action = null) }
+          .graphicsLayer {
+            val scale = combinedScale(pulse.value, pressScale.value)
+            scaleX = scale
+            scaleY = scale
+          },
     ) {
       AnimatedContent(
         targetState = countdown?.left,

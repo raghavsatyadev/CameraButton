@@ -4,18 +4,20 @@ import android.Manifest
 import android.app.Activity
 import android.bluetooth.BluetoothAdapter
 import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.app.ActivityCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFeature
@@ -44,14 +46,28 @@ fun CameraOnboardingScreen(
   val state by viewModel.state.collectAsStateWithLifecycle()
   val hosts by viewModel.hosts.collectAsStateWithLifecycle()
   val settings by viewModel.settings.collectAsStateWithLifecycle()
+  val pairing by viewModel.pairing.collectAsStateWithLifecycle()
 
-  var refusals by remember { mutableIntStateOf(0) }
-  var pairing by remember { mutableStateOf(false) }
+  var refusals by rememberSaveable { mutableIntStateOf(0) }
 
   val permissionsLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
       granted ->
-      if (granted[Manifest.permission.BLUETOOTH_CONNECT] != true) refusals++
+      if (granted[Manifest.permission.BLUETOOTH_CONNECT] != true) {
+        val activity = context.findActivity()
+        val canAskAgain =
+          Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            activity == null ||
+            ActivityCompat.shouldShowRequestPermissionRationale(
+              activity,
+              Manifest.permission.BLUETOOTH_CONNECT,
+            )
+        if (!canAskAgain) {
+          context.openAppSettings()
+        } else {
+          refusals += 1
+        }
+      }
       viewModel.refresh()
     }
   val enableBluetoothLauncher =
@@ -60,8 +76,7 @@ fun CameraOnboardingScreen(
     }
   val discoverableLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-      pairing = result.resultCode != Activity.RESULT_CANCELED
-      if (pairing) {
+      if (result.resultCode != Activity.RESULT_CANCELED) {
         viewModel.startPairing(result.resultCode.takeIf { it > 0 } ?: DISCOVERABLE_SECONDS)
       }
     }
@@ -70,8 +85,6 @@ fun CameraOnboardingScreen(
       if (granted) launchDiscoverable(context, discoverableLauncher::launch)
       else context.openBluetoothSettings()
     }
-
-  LaunchedEffect(state) { if (state is RemoteState.Connected) pairing = false }
 
   CameraOnboardingContent(
     remoteState = state,
@@ -95,9 +108,9 @@ fun CameraOnboardingScreen(
       }
     },
     onPairOrConnect = {
-      val firstHost = hosts.firstOrNull()
-      if (firstHost != null) {
-        viewModel.connect(firstHost.address)
+      val firstPhone = hosts.firstOrNull { it.isPhone }
+      if (firstPhone != null) {
+        viewModel.connect(firstPhone.address)
       } else if (context.canAdvertise()) {
         launchDiscoverable(context, discoverableLauncher::launch)
       } else {
@@ -214,6 +227,15 @@ private fun shootStep() =
       ),
   )
 
+private fun Context.findActivity(): Activity? {
+  var current = this
+  while (current is ContextWrapper) {
+    if (current is Activity) return current
+    current = current.baseContext
+  }
+  return null
+}
+
 @WearPreviewDevices
 @Composable
 private fun CameraOnboardingDarkPreview() {
@@ -221,6 +243,23 @@ private fun CameraOnboardingDarkPreview() {
     CameraOnboardingContent(
       remoteState = RemoteState.Ready,
       hosts = listOf(Host("Pixel 10 Pro", "AA:BB:CC:DD:EE:FF", isPhone = true)),
+      settings = Settings(),
+      pairing = false,
+      onFixBluetooth = {},
+      onPairOrConnect = {},
+      onComplete = {},
+      onSkip = {},
+    )
+  }
+}
+
+@WearPreviewDevices
+@Composable
+private fun CameraOnboardingNonPhoneOnlyPreview() {
+  CameraButtonTheme(dark = true) {
+    CameraOnboardingContent(
+      remoteState = RemoteState.Ready,
+      hosts = listOf(Host("Pixel Buds Pro", "11:22:33:44:55:66", isPhone = false)),
       settings = Settings(),
       pairing = false,
       onFixBluetooth = {},

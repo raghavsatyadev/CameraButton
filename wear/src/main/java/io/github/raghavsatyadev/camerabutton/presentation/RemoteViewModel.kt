@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.camerabutton.presentation
 
 import android.app.Application
+import android.os.PowerManager
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
@@ -40,6 +41,7 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
   val state: StateFlow<RemoteState> = remote.state
   val hosts = remote.hosts
   val messages = remote.messages
+  val pairing: StateFlow<Boolean> = remote.pairing
   private val _settingsLoaded = MutableStateFlow(false)
   val settingsLoaded: StateFlow<Boolean> = _settingsLoaded.asStateFlow()
 
@@ -56,27 +58,55 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
 
   private var timer: Job? = null
 
+  init {
+    viewModelScope.launch {
+      state.collect {
+        if (it !is RemoteState.Connected && _countdown.value != null) {
+          timer?.cancel()
+          _countdown.value = null
+        }
+      }
+    }
+  }
+
   /** Takes a photo, after the self-timer if one is set. Tapping during a countdown cancels it. */
   fun shoot() {
-    if (state.value !is RemoteState.Connected) return
-    if (timer?.isActive == true) {
+    if (_countdown.value != null) {
       timer?.cancel()
       _countdown.value = null
       return
     }
+    if (state.value !is RemoteState.Connected) return
+    if (timer?.isActive == true) return
     val seconds = settings.value.timerSeconds
+    val wakeLock =
+      if (seconds > 0) {
+        app
+          .getSystemService(PowerManager::class.java)
+          ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "CameraButton:SelfTimer")
+          ?.apply {
+            setReferenceCounted(false)
+            acquire((seconds + 2) * 1_000L)
+          }
+      } else {
+        null
+      }
     timer =
       viewModelScope.launch {
         try {
-          for (left in seconds downTo 1) {
-            _countdown.value = Countdown(left, seconds)
-            _shots.emit(ShotEvent.Tick)
-            delay(1_000)
+          try {
+            for (left in seconds downTo 1) {
+              _countdown.value = Countdown(left, seconds)
+              _shots.emit(ShotEvent.Tick)
+              delay(1_000)
+            }
+          } finally {
+            _countdown.value = null
           }
+          _shots.emit(ShotEvent.Fired(remote.press(settings.value.shutterKey)))
         } finally {
-          _countdown.value = null
+          if (wakeLock?.isHeld == true) wakeLock.release()
         }
-        _shots.emit(ShotEvent.Fired(remote.press(settings.value.shutterKey)))
       }
   }
 

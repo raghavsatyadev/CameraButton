@@ -1,9 +1,11 @@
 package io.github.raghavsatyadev.camerabutton.presentation.status
 
 import android.Manifest
+import android.app.Activity
 import android.bluetooth.BluetoothAdapter
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -19,7 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +30,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.EdgeButton
@@ -77,11 +80,25 @@ private fun RemoteState.statusCopy(): StatusCopy =
 fun StatusScreen(state: RemoteState, onRetry: () -> Unit) {
   val context = LocalContext.current
   // Android stops showing the permission dialog after two refusals; then send them to settings.
-  var refusals by remember { mutableIntStateOf(0) }
+  var refusals by rememberSaveable { mutableIntStateOf(0) }
   val permissions =
     rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
       granted ->
-      if (granted[Manifest.permission.BLUETOOTH_CONNECT] != true) refusals++
+      if (granted[Manifest.permission.BLUETOOTH_CONNECT] != true) {
+        val activity = context.findActivity()
+        val canAskAgain =
+          Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            activity == null ||
+            ActivityCompat.shouldShowRequestPermissionRationale(
+              activity,
+              Manifest.permission.BLUETOOTH_CONNECT,
+            )
+        if (!canAskAgain) {
+          context.openAppSettings()
+        } else {
+          refusals += 1
+        }
+      }
       onRetry()
     }
   val enable =
@@ -100,14 +117,33 @@ fun StatusScreen(state: RemoteState, onRetry: () -> Unit) {
           try {
             enable.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
           } catch (_: ActivityNotFoundException) {
-            context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+            context.openBluetoothSettings()
           } catch (_: SecurityException) {
-            context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+            context.openBluetoothSettings()
           }
         else -> onRetry()
       }
     },
   )
+}
+
+private fun Context.findActivity(): Activity? {
+  var current = this
+  while (current is ContextWrapper) {
+    if (current is Activity) return current
+    current = current.baseContext
+  }
+  return null
+}
+
+private fun Context.openBluetoothSettings() {
+  try {
+    startActivity(
+      Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    )
+  } catch (_: ActivityNotFoundException) {
+    // Nothing else to offer; user can still retry after enabling Bluetooth.
+  }
 }
 
 private fun Context.openAppSettings() {

@@ -17,10 +17,13 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.res.stringResource
@@ -53,14 +56,46 @@ import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonThem
 import io.github.raghavsatyadev.camerabutton.presentation.update.UpdatePrompt
 
 private sealed interface Route {
-  data object Remote : Route
+  val key: String
 
-  data object Devices : Route
+  data object Remote : Route {
+    override val key = "remote"
+  }
 
-  data object Settings : Route
+  data object Devices : Route {
+    override val key = "devices"
+  }
 
-  data object Onboarding : Route
+  data object Settings : Route {
+    override val key = "settings"
+  }
+
+  data object Onboarding : Route {
+    override val key = "onboarding"
+  }
+
+  companion object {
+    fun fromKey(key: String): Route? =
+      when (key) {
+        Remote.key -> Remote
+        Devices.key -> Devices
+        Settings.key -> Settings
+        Onboarding.key -> Onboarding
+        else -> null
+      }
+  }
 }
+
+private val RouteListSaver: Saver<SnapshotStateList<Route>, List<String>> =
+  Saver(
+    save = { list -> list.map { it.key } },
+    restore = { keys ->
+      val restored = keys.mapNotNull(Route::fromKey)
+      mutableStateListOf<Route>().apply {
+        if (restored.isEmpty()) add(Route.Remote) else addAll(restored)
+      }
+    },
+  )
 
 /**
  * The app's single AppScaffold: first-launch adaptive onboarding, a blocking status screen when
@@ -71,7 +106,7 @@ fun CameraButtonNav(viewModel: RemoteViewModel) {
   val state by viewModel.state.collectAsStateWithLifecycle()
   val settings by viewModel.settings.collectAsStateWithLifecycle()
   val settingsLoaded by viewModel.settingsLoaded.collectAsStateWithLifecycle()
-  val backStack = remember { mutableStateListOf<Route>(Route.Remote) }
+  val backStack = rememberSaveable(saver = RouteListSaver) { mutableStateListOf<Route>(Route.Remote) }
   var error by remember { mutableStateOf<Int?>(null) }
 
   // Time to full display: once settings are read and the Bluetooth remote has left Starting,
@@ -136,7 +171,7 @@ private fun RemoteState.isBlocking(): Boolean =
     this == RemoteState.Busy
 
 // Screen-level motion uses fixed-duration M3 emphasized tweens, not springs: predictive back
-// (swipe-to-dismiss on API 35+) scrubs these deterministically under the finger with no spring
+// (swipe-to-dismiss on API 36+) scrubs these deterministically under the finger with no spring
 // velocity artifacts. The controls keep the springy feel.
 private val Emphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 private val SlideSpec = tween<IntOffset>(300, easing = Emphasized)
@@ -177,7 +212,7 @@ private fun wearPopTransition(animate: Boolean): ContentTransform =
   }
 
 /**
- * On API 35+ the Wear predictive-back scene puts its own specs in the scene metadata, merged under
+ * On API 36+ the Wear predictive-back scene puts its own specs in the scene metadata, merged under
  * each entry's metadata, and scene metadata outranks the NavDisplay defaults. So every entry
  * carries the same three specs that NavDisplay gets, including the instant swap when animations are
  * off.
@@ -255,8 +290,11 @@ private fun RemoteNavDisplay(
 
 @Composable
 internal fun ErrorConfirmationDialog(@StringRes errorRes: Int?, onDismiss: () -> Unit) {
+  // Keep the last message so the curved text does not blank out during the exit animation.
+  val lastError = remember { mutableStateOf(errorRes) }
+  SideEffect { if (errorRes != null) lastError.value = errorRes }
   val style = ConfirmationDialogDefaults.curvedTextStyle
-  val text = errorRes?.let { stringResource(it) }.orEmpty()
+  val text = (errorRes ?: lastError.value)?.let { stringResource(it) }.orEmpty()
   FailureConfirmationDialog(
     visible = errorRes != null,
     onDismissRequest = onDismiss,
