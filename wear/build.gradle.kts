@@ -65,7 +65,25 @@ android {
       signingConfig = signingConfigs.getByName("release")
       isMinifyEnabled = true
       isShrinkResources = true
+      vcsInfo { include = false }
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+    }
+  }
+  androidResources { localeFilters += listOf("en") }
+  dependenciesInfo {
+    includeInApk = false
+    includeInBundle = false
+  }
+  packaging {
+    resources {
+      excludes +=
+        listOf(
+          "/META-INF/{AL2.0,LGPL2.1}",
+          "DebugProbesKt.bin",
+          "kotlin-tooling-metadata.json",
+          "META-INF/native-image/**",
+          "META-INF/third_party_licenses/**",
+        )
     }
   }
   compileOptions {
