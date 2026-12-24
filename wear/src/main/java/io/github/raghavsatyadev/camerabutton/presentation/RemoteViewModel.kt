@@ -93,6 +93,7 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
       }
     timer =
       viewModelScope.launch {
+        remote.setShotActive(true)
         try {
           try {
             for (left in seconds downTo 1) {
@@ -105,6 +106,7 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
           }
           _shots.emit(ShotEvent.Fired(remote.press(settings.value.shutterKey)))
         } finally {
+          remote.setShotActive(false)
           if (wakeLock?.isHeld == true) wakeLock.release()
         }
       }

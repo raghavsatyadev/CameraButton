@@ -8,11 +8,10 @@
   tier: smoke
   precondition: none
   target_surface: android
-  component_tags: &tags ["CameraButton", "HidRemote", "RemoteService"]
+  component_tags: &tags ["CameraButton", "HidRemote"]
   steps:
     - { action: grant_permission, value: "android.permission.BLUETOOTH_CONNECT", screenshot: false }
     - { action: grant_permission, value: "android.permission.BLUETOOTH_ADVERTISE", screenshot: false }
-    - { action: grant_permission, value: "android.permission.POST_NOTIFICATIONS", screenshot: false }
     - { action: launch, value: "3" }
     - { action: tap_text_optional, target: "Dismiss", note: "Self-update dialog in DevDebug" }
     - { action: wait, value: "9", note: "HID profile bind timeout is 8s" }

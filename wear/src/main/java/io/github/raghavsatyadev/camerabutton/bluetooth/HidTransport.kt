@@ -50,6 +50,38 @@ internal class PairingWindow(
   }
 }
 
+internal class BackgroundGraceTimer(
+  private val scope: CoroutineScope,
+  private val shouldStayAlive: () -> Boolean,
+  private val onGraceExpired: () -> Unit,
+  private val onFallbackRelease: () -> Unit,
+) {
+  private var job: Job? = null
+
+  fun schedule() {
+    if (job?.isActive == true) return
+    job =
+      scope.launch {
+        delay(HidTimeouts.BACKGROUND_GRACE_MS)
+        if (!shouldStayAlive()) {
+          onGraceExpired()
+          delay(HidTimeouts.UNREGISTER_MS)
+          if (!shouldStayAlive()) onFallbackRelease()
+        }
+      }
+  }
+
+  fun cancel() {
+    job?.cancel()
+    job = null
+  }
+}
+
+internal fun CoroutineScope.launchTimeout(ms: Long, action: () -> Unit): Job = launch {
+  delay(ms)
+  action()
+}
+
 internal object HidTimeouts {
   const val BIND_MS = 8_000L
   const val UNREGISTER_MS = 1_000L
@@ -58,6 +90,7 @@ internal object HidTimeouts {
   const val QUICK_DROP_MS = 2_000L
   const val AUTO_RECONNECT_DELAY_MS = 3_000L
   const val BOND_CONNECT_DELAY_MS = 10_000L
+  const val BACKGROUND_GRACE_MS = 45_000L
   // Shorter taps can reach the phone ~3 ms apart over Bluetooth, and camera apps ignore them.
   const val KEY_HOLD_MS = 150L
 }
@@ -219,6 +252,16 @@ internal suspend fun sendShutterPress(
   }
   if (!sent) Log.w(tag, "sendReport failed for $key")
   return sent
+}
+
+@SuppressLint("MissingPermission")
+internal fun disconnectAllDevices(
+  device: BluetoothHidDevice,
+  bt: BluetoothAdapter?,
+  pendingAddresses: Collection<String>,
+) {
+  bt?.let { adapter -> pendingAddresses.forEach { runCatching { device.disconnect(adapter.getRemoteDevice(it)) } } }
+  device.connectedDevices.forEach { device.disconnect(it) }
 }
 
 @SuppressLint("MissingPermission")

@@ -8,7 +8,7 @@
   tier: smoke
   precondition: none
   target_surface: android
-  component_tags: &tags ["CameraButton", "HidRemote", "RemoteService"]
+  component_tags: &tags ["CameraButton", "HidRemote"]
   maestro_flow: ".testbench/maestro/settings_open_back.yaml"
   timeout_sec: 240
   visual_expectations:

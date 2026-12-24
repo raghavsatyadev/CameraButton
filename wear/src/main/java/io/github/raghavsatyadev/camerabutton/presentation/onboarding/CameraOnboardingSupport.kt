@@ -60,13 +60,8 @@ import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
 
 internal const val DISCOVERABLE_SECONDS = 120
 
-internal val BLUETOOTH_PERMISSIONS = buildList {
-  add(Manifest.permission.BLUETOOTH_CONNECT)
-  add(Manifest.permission.BLUETOOTH_ADVERTISE)
-  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-    add(Manifest.permission.POST_NOTIFICATIONS)
-  }
-}
+internal val BLUETOOTH_PERMISSIONS =
+  listOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_ADVERTISE)
 
 internal data class SetupRowState(
   val subtitle: String,

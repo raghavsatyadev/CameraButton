@@ -8,7 +8,7 @@
   precondition: fresh_install
   destructive: true
   target_surface: android
-  component_tags: &tags ["CameraButton", "HidRemote", "RemoteService"]
+  component_tags: &tags ["CameraButton", "HidRemote"]
   steps:
     - { action: launch, value: "4" }
     - { action: tap_text_optional, target: "Dismiss", note: "Self-update dialog in DevDebug" }

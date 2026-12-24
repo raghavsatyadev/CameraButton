@@ -48,13 +48,8 @@ import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonThem
 import io.github.raghavsatyadev.camerabutton.presentation.theme.luminousReadyRing
 
 /** The runtime permissions the remote needs before it can register with Bluetooth. */
-private val PERMISSIONS = buildList {
-  add(Manifest.permission.BLUETOOTH_CONNECT)
-  add(Manifest.permission.BLUETOOTH_ADVERTISE)
-  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-    add(Manifest.permission.POST_NOTIFICATIONS)
-  }
-}
+private val PERMISSIONS =
+  listOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_ADVERTISE)
 
 private data class StatusCopy(
   @DrawableRes val icon: Int,

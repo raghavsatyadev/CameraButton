@@ -11,6 +11,8 @@ WEAR = Path(__file__).resolve().parents[2] / "wear"
 REQUIRED = {
     "android.permission.BLUETOOTH_CONNECT",
     "android.permission.BLUETOOTH_ADVERTISE",
+}
+FORBIDDEN_MAIN = {
     "android.permission.FOREGROUND_SERVICE",
     "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
     "android.permission.POST_NOTIFICATIONS",
@@ -38,19 +40,15 @@ def permissions(root: ET.Element, removed: bool = False) -> set[str]:
 def check_app(root: ET.Element, label: str) -> None:
     missing = REQUIRED - permissions(root)
     check(not missing, f"{label}: missing permissions {sorted(missing)}")
+    unexpected = permissions(root) & FORBIDDEN_MAIN
+    check(not unexpected, f"{label}: unexpected background permissions {sorted(unexpected)}")
     features = {node.get(ANDROID + "name") for node in root.findall("uses-feature")}
     for feature in ("android.hardware.type.watch", "android.hardware.bluetooth"):
         check(feature in features, f"{label}: missing feature {feature}")
     meta = {m.get(ANDROID + "name"): m.get(ANDROID + "value") for m in root.iter("meta-data")}
     check(meta.get("com.google.android.wearable.standalone") == "true", f"{label}: not standalone")
-    types = {
-        s.get(ANDROID + "name", "").rsplit(".", 1)[-1]: s.get(ANDROID + "foregroundServiceType")
-        for s in root.iter("service")
-    }
-    check(
-        types.get("RemoteService") in ("connectedDevice", "0x10"),
-        f"{label}: RemoteService is not a connectedDevice foreground service",
-    )
+    services = {s.get(ANDROID + "name", "").rsplit(".", 1)[-1] for s in root.iter("service")}
+    check("RemoteService" not in services, f"{label}: RemoteService must not be declared")
 
 
 def check_source() -> None:

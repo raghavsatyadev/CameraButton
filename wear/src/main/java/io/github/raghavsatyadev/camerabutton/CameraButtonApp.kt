@@ -12,13 +12,11 @@ import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.appkit.settings.AgentSettingsDrop
 import io.github.raghavsatyadev.appkit.updater.AppUpdates
 import io.github.raghavsatyadev.camerabutton.bluetooth.HidRemote
-import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteService
 import io.github.raghavsatyadev.camerabutton.data.SettingsRepository
 import io.github.raghavsatyadev.camerabutton.data.SettingsTransfer
 import io.github.raghavsatyadev.camerabutton.update.createAppUpdates
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.launch
 
 /** Owns the process-wide remote so a phone connection outlives any one activity. */
 class CameraButtonApp : Application() {
@@ -64,8 +62,6 @@ class CameraButtonApp : Application() {
     val transfer = SettingsTransfer(settings)
     AgentSettingsDrop(this, scope, transfer::exportJson, transfer::importJson).register(this)
     registerActivityLifecycleCallbacks(ResumedActivityTracker())
-    // Keep a foreground service up exactly while a phone is connected.
-    scope.launch { remote.state.collect { RemoteService.sync(this@CameraButtonApp, it) } }
   }
 
   /** Remembers the activity in front, so the updater can open the installer from it. */

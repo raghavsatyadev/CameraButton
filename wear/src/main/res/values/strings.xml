@@ -83,11 +83,6 @@
     <string name="update_downloading">Downloading…</string>
     <string name="update_failed">Update failed. Try again?</string>
 
-    <!-- Foreground service notification -->
-    <string name="channel_name">Remote connection</string>
-    <string name="notification_title">Camera remote connected</string>
-    <string name="notification_text">Connected to %1$s</string>
-
     <!-- Settings additions -->
     <string name="settings_connections">Paired phones</string>
     <string name="settings_phones">Manage phones</string>

@@ -109,7 +109,6 @@ dependencies {
   implementation(appkit.androidx.activity.compose)
   implementation(appkit.lifecycle.viewmodel.compose)
   implementation(appkit.lifecycle.runtime.compose)
-  implementation(libs.androidx.lifecycle.service)
   implementation(appkit.lifecycle.viewmodel.navigation3)
   implementation(appkit.androidx.core.ktx)
   implementation(appkit.androidx.splashscreen)

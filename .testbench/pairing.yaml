@@ -9,7 +9,7 @@
   precondition: fresh_install
   destructive: true
   target_surface: android
-  component_tags: &tags ["CameraButton", "HidRemote", "RemoteService"]
+  component_tags: &tags ["CameraButton", "HidRemote"]
   maestro_flow: ".testbench/maestro/pairing_devices_empty.yaml"
   timeout_sec: 300
   visual_expectations:

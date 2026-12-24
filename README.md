@@ -32,7 +32,7 @@ Your watch pairs as a standard Bluetooth shutter remote and triggers your phone'
 - **Short first-run setup:** See what the app does, pair your phone, and learn how to shoot. You can run the setup guide again from Settings.
 - **Instant shot or self-timer:** Take a photo right away or start a 3, 5, or 10 second countdown on your wrist.
 - **Works with your phone's own camera:** Sends the key your camera app already listens for (*Volume Up*, *Volume Down*, *Enter*, or *Space*).
-- **Ready for group photos:** Holds the Bluetooth connection in the background and includes an optional keep-screen-on switch while framing shots.
+- **Ready for group photos:** Includes an optional keep-screen-on switch while framing shots, and disconnects automatically shortly after you leave the app.
 - **Light or dark:** The Appearance switch in Settings changes the theme with a circular reveal.
 
 ## How to Use
@@ -49,7 +49,6 @@ The latest release can be older than `master`, so it may not yet include everyth
 ## Permissions
 
 - **Nearby devices (Bluetooth):** pairs the watch with your phone and sends the shutter key.
-- **Notifications and foreground service:** keeps the Bluetooth link alive while the app is in the background.
 - **Internet and install apps (GitHub APK only):** lets the app update itself from GitHub Releases.
 
 Crash logs are optional and stay on the watch.
