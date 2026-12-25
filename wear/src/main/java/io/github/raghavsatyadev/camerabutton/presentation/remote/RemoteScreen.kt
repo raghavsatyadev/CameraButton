@@ -25,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,6 +50,7 @@ import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
+import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.bluetooth.Host
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
@@ -55,6 +58,7 @@ import io.github.raghavsatyadev.camerabutton.presentation.Countdown
 import io.github.raghavsatyadev.camerabutton.presentation.RemoteViewModel
 import io.github.raghavsatyadev.camerabutton.presentation.ShotEvent
 import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
+import kotlinx.coroutines.launch
 
 @Composable
 fun RemoteScreen(viewModel: RemoteViewModel, onDevices: () -> Unit, onSettings: () -> Unit) {
@@ -63,6 +67,9 @@ fun RemoteScreen(viewModel: RemoteViewModel, onDevices: () -> Unit, onSettings: 
   val settings by viewModel.settings.collectAsStateWithLifecycle()
   val haptics = LocalHapticFeedback.current
   val pulse = remember { Animatable(1f) }
+  val flash = remember { Animatable(0f) }
+  val flashEnabled by rememberUpdatedState(animationsEnabled())
+  val scope = rememberCoroutineScope()
 
   LaunchedEffect(Unit) {
     viewModel.shots.collect { event ->
@@ -71,6 +78,8 @@ fun RemoteScreen(viewModel: RemoteViewModel, onDevices: () -> Unit, onSettings: 
         is ShotEvent.Fired ->
           if (event.sent) {
             haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+            // Only a really sent key gets the flash; reduced motion keeps the haptic alone.
+            if (flashEnabled) scope.launch { flash.playShutterFlash() }
             pulse.animateTo(0.86f, tween(70))
             pulse.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
           } else {
@@ -85,6 +94,7 @@ fun RemoteScreen(viewModel: RemoteViewModel, onDevices: () -> Unit, onSettings: 
     countdown = countdown,
     timerSeconds = settings.timerSeconds,
     pulse = pulse,
+    flash = flash,
     onShoot = viewModel::shoot,
     onTimer = viewModel::cycleTimer,
     onDevices = onDevices,
@@ -102,6 +112,7 @@ internal fun RemoteContent(
   countdown: Countdown?,
   timerSeconds: Int,
   pulse: Animatable<Float, AnimationVector1D>,
+  flash: Animatable<Float, AnimationVector1D>,
   onShoot: () -> Unit,
   onTimer: () -> Unit,
   onDevices: () -> Unit,
@@ -133,6 +144,7 @@ internal fun RemoteContent(
             onClick = onShoot,
             modifier = Modifier.size(shutterSize),
           )
+          ShutterFlashRing(flash = flash, modifier = Modifier.size(shutterSize))
         }
         Row(
           horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -191,6 +203,7 @@ private fun RemoteConnectedPreview() {
       countdown = null,
       timerSeconds = 3,
       pulse = remember { Animatable(1f) },
+      flash = remember { Animatable(0f) },
       onShoot = {},
       onTimer = {},
       onDevices = {},
@@ -208,6 +221,7 @@ private fun RemoteCountdownPreview() {
       countdown = Countdown(left = 2, total = 5),
       timerSeconds = 5,
       pulse = remember { Animatable(1f) },
+      flash = remember { Animatable(0f) },
       onShoot = {},
       onTimer = {},
       onDevices = {},
@@ -225,6 +239,7 @@ private fun RemoteConnectingPreview() {
       countdown = null,
       timerSeconds = 0,
       pulse = remember { Animatable(1f) },
+      flash = remember { Animatable(0f) },
       onShoot = {},
       onTimer = {},
       onDevices = {},
@@ -242,6 +257,7 @@ private fun RemoteReadyPreview() {
       countdown = null,
       timerSeconds = 0,
       pulse = remember { Animatable(1f) },
+      flash = remember { Animatable(0f) },
       onShoot = {},
       onTimer = {},
       onDevices = {},
