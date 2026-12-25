@@ -1,14 +1,22 @@
 package io.github.raghavsatyadev.camerabutton.presentation.settings
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScope
@@ -17,12 +25,15 @@ import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ListHeaderDefaults
+import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.RadioButton
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.lazy.ResponsiveTransformationSpec
 import androidx.wear.compose.material3.lazy.TransformationSpec
+import androidx.wear.compose.material3.lazy.TransformationVariableSpec
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
@@ -99,10 +110,16 @@ internal fun SettingsContent(
   onReportBug: () -> Unit = {},
 ) {
   val listState = rememberTransformingLazyColumnState()
-  val spec = rememberTransformationSpec()
+  val spec = rememberSettingsTransformationSpec()
 
   ScreenScaffold(scrollState = listState) { contentPadding ->
-    TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
+    val bg = MaterialTheme.colorScheme.background
+    val topScrim =
+      remember(bg) {
+        Brush.verticalGradient(0f to bg, 0.55f to bg.copy(alpha = 0.92f), 1f to Color.Transparent)
+      }
+    Box(modifier = Modifier.fillMaxSize()) {
+      TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
       item { Header(stringResource(R.string.settings_theme), spec) }
       item {
         // One Light/Dark switch; the new colours are uncovered with a circle from the switch.
@@ -266,6 +283,15 @@ internal fun SettingsContent(
           label = { Text(stringResource(R.string.diagnostics_report_bug)) },
         )
       }
+      }
+      // Masks headers and rows while they pass behind TimeText during scrolling.
+      Box(
+        modifier =
+          Modifier.align(Alignment.TopCenter)
+            .fillMaxWidth()
+            .height(TOP_SCRIM_HEIGHT)
+            .background(topScrim)
+      )
     }
   }
 }
@@ -298,6 +324,33 @@ private fun SettingsLightPreview() {
     )
   }
 }
+
+private val TOP_SCRIM_HEIGHT = 30.dp
+
+@Composable
+private fun rememberSettingsTransformationSpec(): TransformationSpec =
+  rememberTransformationSpec(
+    ResponsiveTransformationSpec.smallScreen(
+      contentAlpha =
+        TransformationVariableSpec(
+          0f,
+          transformationZoneEnterFraction = 0.35f,
+          transformationZoneExitFraction = 0.95f,
+        ),
+      containerAlpha = TransformationVariableSpec(0.3f),
+      scale = TransformationVariableSpec(0.6f),
+    ),
+    ResponsiveTransformationSpec.largeScreen(
+      contentAlpha =
+        TransformationVariableSpec(
+          0f,
+          transformationZoneEnterFraction = 0.4f,
+          transformationZoneExitFraction = 1f,
+        ),
+      containerAlpha = TransformationVariableSpec(0.3f),
+      scale = TransformationVariableSpec(0.55f),
+    ),
+  )
 
 @Composable
 private fun TransformingLazyColumnItemScope.Header(text: String, spec: TransformationSpec) {

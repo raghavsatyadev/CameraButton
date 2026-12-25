@@ -8,11 +8,11 @@
 
     <!-- Shutter keys -->
     <string name="key_volume_up">Volume up</string>
-    <string name="key_volume_up_hint">Works with most camera apps</string>
+    <string name="key_volume_up_hint">Most camera apps</string>
     <string name="key_volume_down">Volume down</string>
-    <string name="key_volume_down_hint">If volume up zooms instead</string>
+    <string name="key_volume_down_hint">If volume up zooms</string>
     <string name="key_enter">Enter</string>
-    <string name="key_enter_hint">For apps that ignore volume keys</string>
+    <string name="key_enter_hint">If volume keys fail</string>
     <string name="key_space">Space</string>
     <string name="key_space_hint">Some video and PC apps</string>
 
