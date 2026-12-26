@@ -81,6 +81,7 @@
     <!-- Self-update (GitHub builds only) -->
     <string name="update_title">Update %1$s</string>
     <string name="update_body">A new version is on GitHub. Download and install it?</string>
+    <string name="update_permission_body">Allow this app to install updates in Settings, then confirm again.</string>
     <string name="update_downloading">Downloading…</string>
     <string name="update_failed">Update failed. Try again?</string>
 

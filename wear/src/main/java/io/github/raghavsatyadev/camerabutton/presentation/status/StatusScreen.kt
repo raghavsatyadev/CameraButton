@@ -25,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -167,13 +168,14 @@ internal fun StatusContent(state: RemoteState, onAction: () -> Unit) {
         Box(
           contentAlignment = Alignment.Center,
           modifier =
-            Modifier.size(56.dp)
+            Modifier.transformedHeight(this, spec)
+              .graphicsLayer { with(spec) { applyContainerTransformation(scrollProgress) } }
+              .size(56.dp)
               .luminousReadyRing(
                 connected = false,
                 seedColor = MaterialTheme.colorScheme.primary,
                 strokeWidth = 2.dp,
-              )
-              .transformedHeight(this, spec),
+              ),
         ) {
           Icon(
             painter = painterResource(copy.icon),
@@ -189,7 +191,10 @@ internal fun StatusContent(state: RemoteState, onAction: () -> Unit) {
           style = MaterialTheme.typography.titleMedium,
           textAlign = TextAlign.Center,
           modifier =
-            Modifier.fillMaxWidth().padding(top = 6.dp).transformedHeight(this, spec),
+            Modifier.fillMaxWidth()
+              .padding(top = 6.dp)
+              .transformedHeight(this, spec)
+              .graphicsLayer { with(spec) { applyContainerTransformation(scrollProgress) } },
         )
       }
       item {
@@ -201,7 +206,8 @@ internal fun StatusContent(state: RemoteState, onAction: () -> Unit) {
           modifier =
             Modifier.fillMaxWidth()
               .padding(horizontal = 8.dp, vertical = 4.dp)
-              .transformedHeight(this, spec),
+              .transformedHeight(this, spec)
+              .graphicsLayer { with(spec) { applyContainerTransformation(scrollProgress) } },
         )
       }
     }

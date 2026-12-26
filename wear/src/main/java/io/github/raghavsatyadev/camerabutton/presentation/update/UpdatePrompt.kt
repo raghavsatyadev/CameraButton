@@ -57,10 +57,18 @@ internal fun UpdateDialog(state: AppUpdateState, onConfirm: () -> Unit, onDismis
   val lastVersion = remember { mutableStateOf(version) }
   val lastDownloading = remember { mutableStateOf(false) }
   val lastProgress = remember { mutableStateOf<Float?>(null) }
+  val body =
+    when {
+      failed -> R.string.update_failed
+      state is AppUpdateState.NeedsPermission -> R.string.update_permission_body
+      else -> R.string.update_body
+    }
+  val lastBody = remember { mutableStateOf(body) }
   val isVisible = version != null || (failed && lastVersion.value != null)
   SideEffect {
     if (version != null) lastVersion.value = version
     if (isVisible) lastDownloading.value = state is AppUpdateState.Downloading
+    if (isVisible) lastBody.value = body
     if (state is AppUpdateState.Downloading) lastProgress.value = state.progress?.coerceIn(0f, 1f)
   }
   val titleText = stringResource(R.string.update_title, (version ?: lastVersion.value).orEmpty())
@@ -94,12 +102,13 @@ internal fun UpdateDialog(state: AppUpdateState, onConfirm: () -> Unit, onDismis
       },
     )
   } else {
-    val body = if (failed) R.string.update_failed else R.string.update_body
     AlertDialog(
       visible = isVisible,
       onDismissRequest = onDismiss,
       title = { Text(titleText) },
-      text = { Text(stringResource(body), textAlign = TextAlign.Center) },
+      text = {
+        Text(stringResource(if (isVisible) body else lastBody.value), textAlign = TextAlign.Center)
+      },
       confirmButton = { AlertDialogDefaults.ConfirmButton(onClick = onConfirm) },
       dismissButton = { AlertDialogDefaults.DismissButton(onClick = onDismiss) },
     )
