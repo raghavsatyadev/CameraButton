@@ -120,7 +120,6 @@ internal fun RemoteContent(
       val screenWidth = maxWidth
       val compact = maxHeight < 165.dp
       val verticalInset = if (compact) 0.dp else 2.dp
-      val bottomTouchHeight = if (compact) 40.dp else 48.dp
       val bottomButtonSize = if (compact) 34.dp else 38.dp
       val bottomIconSize = if (compact) 16.dp else 18.dp
       Column(
@@ -157,7 +156,7 @@ internal fun RemoteContent(
           Box(
             contentAlignment = Alignment.Center,
             modifier =
-              Modifier.size(width = 48.dp, height = bottomTouchHeight)
+              Modifier.size(48.dp)
                 .clickable(
                   interactionSource = settingsInteraction,
                   indication = null,

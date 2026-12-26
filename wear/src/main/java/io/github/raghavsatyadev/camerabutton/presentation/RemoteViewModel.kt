@@ -30,6 +30,9 @@ sealed interface ShotEvent {
   /** One second of the self-timer passed. */
   data object Tick : ShotEvent
 
+  /** The user cancelled a running self-timer. */
+  data object Cancelled : ShotEvent
+
   data class Fired(val sent: Boolean) : ShotEvent
 }
 
@@ -75,6 +78,7 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
     if (_countdown.value != null) {
       timer?.cancel()
       _countdown.value = null
+      _shots.tryEmit(ShotEvent.Cancelled)
       return
     }
     if (state.value !is RemoteState.Connected) {

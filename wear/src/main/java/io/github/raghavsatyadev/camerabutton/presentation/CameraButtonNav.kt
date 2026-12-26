@@ -121,6 +121,7 @@ fun CameraButtonNav(viewModel: RemoteViewModel) {
     viewModel.shots.collect { event ->
       when (event) {
         ShotEvent.Tick -> haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+        ShotEvent.Cancelled -> haptics.performHapticFeedback(HapticFeedbackType.ToggleOff)
         is ShotEvent.Fired ->
           haptics.performHapticFeedback(
             if (event.sent) HapticFeedbackType.Confirm else HapticFeedbackType.Reject

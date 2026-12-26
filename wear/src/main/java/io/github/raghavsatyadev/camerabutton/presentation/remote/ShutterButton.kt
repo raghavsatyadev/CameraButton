@@ -1,6 +1,8 @@
 package io.github.raghavsatyadev.camerabutton.presentation.remote
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.LinearEasing
@@ -40,6 +42,7 @@ import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
+import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.presentation.Countdown
 import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
@@ -90,16 +93,24 @@ fun ShutterButton(
       )
     }
     val cancelTimerLabel = stringResource(R.string.cancel_timer)
+    val animate = animationsEnabled()
+    val defaultColors =
+      IconButtonDefaults.filledIconButtonColors(
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+      )
+    val buttonColors =
+      if (enabled) defaultColors
+      else
+        IconButtonDefaults.filledIconButtonColors(
+          containerColor = defaultColors.disabledContainerColor,
+          contentColor = defaultColors.disabledContentColor,
+        )
     FilledIconButton(
       onClick = onClick,
-      enabled = enabled,
       interactionSource = interactionSource,
       shapes = IconButtonDefaults.animatedShapes(),
-      colors =
-        IconButtonDefaults.filledIconButtonColors(
-          containerColor = MaterialTheme.colorScheme.primary,
-          contentColor = MaterialTheme.colorScheme.onPrimary,
-        ),
+      colors = buttonColors,
       modifier =
         Modifier.fillMaxSize()
           .padding(8.dp)
@@ -112,7 +123,10 @@ fun ShutterButton(
     ) {
       AnimatedContent(
         targetState = countdown?.left,
-        transitionSpec = { (scaleIn() + fadeIn()) togetherWith (scaleOut() + fadeOut()) },
+        transitionSpec = {
+          if (animate) (scaleIn() + fadeIn()) togetherWith (scaleOut() + fadeOut())
+          else EnterTransition.None togetherWith ExitTransition.None
+        },
         contentAlignment = Alignment.Center,
         label = "shutterContent",
       ) { left ->

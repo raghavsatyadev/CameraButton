@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -43,8 +44,11 @@ import androidx.wear.compose.material3.ButtonDefaults as WearButtonDefaults
 import androidx.wear.compose.material3.CompactButton
 import androidx.wear.compose.material3.MaterialTheme as WearMaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.SwipeToDismissBox
 import androidx.wear.compose.material3.Text as WearText
+import androidx.wear.compose.material3.lazy.rememberTransformationSpec
+import androidx.wear.compose.material3.lazy.transformedHeight
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowLabels
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowState
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingMediaStage
@@ -160,6 +164,7 @@ internal fun WearOnboardingScaffold(
 ) {
   val step = state.currentStep ?: return
   val listState = rememberTransformingLazyColumnState()
+  val spec = rememberTransformationSpec()
   val haptics = LocalHapticFeedback.current
   val ctaLabel = step.primaryActionLabel ?: if (state.isLastStep) labels.done else labels.next
 
@@ -186,7 +191,11 @@ internal fun WearOnboardingScaffold(
             stepCount = state.stepCount,
             contentDescription =
               labels.stepOf(state.currentStepIndex + 1, state.stepCount.coerceAtLeast(1)),
-            modifier = Modifier.fillMaxWidth(0.68f).padding(top = 4.dp),
+            modifier =
+              Modifier.fillMaxWidth(0.68f)
+                .padding(top = 4.dp)
+                .transformedHeight(this, spec)
+                .graphicsLayer { with(spec) { applyContainerTransformation(scrollProgress) } },
           )
         }
 
@@ -195,14 +204,22 @@ internal fun WearOnboardingScaffold(
             OnboardingMediaStage(
               media = step.media!!,
               compact = true,
-              modifier = Modifier.fillMaxWidth().height(88.dp),
+              modifier =
+                Modifier.fillMaxWidth()
+                  .height(88.dp)
+                  .transformedHeight(this, spec)
+                  .graphicsLayer { with(spec) { applyContainerTransformation(scrollProgress) } },
             )
           }
         }
 
         item(key = "header-${step.id}") {
           Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+            modifier =
+              Modifier.fillMaxWidth()
+                .padding(horizontal = 4.dp)
+                .transformedHeight(this, spec)
+                .graphicsLayer { with(spec) { applyContainerTransformation(scrollProgress) } },
             verticalArrangement = Arrangement.spacedBy(4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
           ) {
@@ -239,7 +256,9 @@ internal fun WearOnboardingScaffold(
             // Plain text needs more room from the round bezel than the setup cards do.
             modifier =
               Modifier.fillMaxWidth()
-                .padding(horizontal = if (step is OnboardingStep.WalkthroughStep) 16.dp else 0.dp),
+                .padding(horizontal = if (step is OnboardingStep.WalkthroughStep) 16.dp else 0.dp)
+                .transformedHeight(this, spec)
+                .graphicsLayer { with(spec) { applyContainerTransformation(scrollProgress) } },
           )
         }
 
@@ -252,7 +271,8 @@ internal fun WearOnboardingScaffold(
               state.advance()
             },
             enabled = state.canAdvance,
-            modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 2.dp).transformedHeight(this, spec),
+            transformation = SurfaceTransformation(spec),
             label = {
               WearText(
                 ctaLabel,
@@ -268,6 +288,7 @@ internal fun WearOnboardingScaffold(
         if (state.canGoBack || (onSkip != null && !state.isLastStep)) {
           item(key = "secondary-${step.id}") {
             Row(
+              modifier = Modifier.transformedHeight(this, spec),
               horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
               verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -277,6 +298,7 @@ internal fun WearOnboardingScaffold(
                     haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                     state.back()
                   },
+                  transformation = SurfaceTransformation(spec),
                   colors = WearButtonDefaults.childButtonColors(),
                   label = { WearText(labels.back, maxLines = 1) },
                 )
@@ -287,6 +309,7 @@ internal fun WearOnboardingScaffold(
                     haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                     onSkip()
                   },
+                  transformation = SurfaceTransformation(spec),
                   colors = WearButtonDefaults.childButtonColors(),
                   label = { WearText(labels.skip, maxLines = 1) },
                 )
