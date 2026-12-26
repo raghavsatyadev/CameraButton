@@ -57,6 +57,7 @@ fun ShutterButton(
   pulse: Animatable<Float, AnimationVector1D>,
   onClick: () -> Unit,
   modifier: Modifier = Modifier,
+  flash: Animatable<Float, AnimationVector1D>? = null,
 ) {
   // Aim for where the ring should be when the current second ends, so it moves smoothly.
   val target = countdown?.let { 1f - (it.left - 1f) / it.total } ?: 0f
@@ -71,14 +72,16 @@ fun ShutterButton(
   // Read only inside graphicsLayer, so the press spring never recomposes the button.
   val pressScale = rememberPressScale(interactionSource, pressedScale = 0.92f)
 
-  val ringModifier =
-    if (countdown == null) {
-      Modifier.luminousReadyRing(connected = enabled, seedColor = MaterialTheme.colorScheme.primary)
-    } else {
-      Modifier
-    }
-
-  Box(modifier.aspectRatio(1f).then(ringModifier), contentAlignment = Alignment.Center) {
+  Box(
+    modifier
+      .aspectRatio(1f)
+      .luminousReadyRing(
+        connected = enabled,
+        seedColor = MaterialTheme.colorScheme.primary,
+        visible = countdown == null,
+      ),
+    contentAlignment = Alignment.Center,
+  ) {
     if (countdown != null) {
       CircularProgressIndicator(
         progress = { progress },
@@ -126,6 +129,9 @@ fun ShutterButton(
           )
         }
       }
+    }
+    if (flash != null) {
+      ShutterFlashRing(flash = flash, modifier = Modifier.fillMaxSize())
     }
   }
 }

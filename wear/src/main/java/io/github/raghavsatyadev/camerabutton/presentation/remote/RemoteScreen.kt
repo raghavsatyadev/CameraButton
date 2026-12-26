@@ -32,8 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -43,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.CircularProgressIndicator
 import androidx.wear.compose.material3.CompactButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
@@ -58,6 +57,7 @@ import io.github.raghavsatyadev.camerabutton.presentation.Countdown
 import io.github.raghavsatyadev.camerabutton.presentation.RemoteViewModel
 import io.github.raghavsatyadev.camerabutton.presentation.ShotEvent
 import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 @Composable
@@ -65,25 +65,22 @@ fun RemoteScreen(viewModel: RemoteViewModel, onDevices: () -> Unit, onSettings: 
   val state by viewModel.state.collectAsStateWithLifecycle()
   val countdown by viewModel.countdown.collectAsStateWithLifecycle()
   val settings by viewModel.settings.collectAsStateWithLifecycle()
-  val haptics = LocalHapticFeedback.current
   val pulse = remember { Animatable(1f) }
   val flash = remember { Animatable(0f) }
   val flashEnabled by rememberUpdatedState(animationsEnabled())
   val scope = rememberCoroutineScope()
 
-  LaunchedEffect(Unit) {
+  LaunchedEffect(viewModel) {
+    var pulseJob: Job? = null
     viewModel.shots.collect { event ->
-      when (event) {
-        ShotEvent.Tick -> haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-        is ShotEvent.Fired ->
-          if (event.sent) {
-            haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-            // Only a really sent key gets the flash; reduced motion keeps the haptic alone.
-            if (flashEnabled) scope.launch { flash.playShutterFlash() }
+      if (event is ShotEvent.Fired && event.sent) {
+        // Only a really sent key gets the flash; reduced motion keeps the haptic alone.
+        if (flashEnabled) scope.launch { flash.playShutterFlash() }
+        pulseJob?.cancel()
+        pulseJob =
+          scope.launch {
             pulse.animateTo(0.86f, tween(70))
             pulse.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
-          } else {
-            haptics.performHapticFeedback(HapticFeedbackType.Reject)
           }
       }
     }
@@ -121,10 +118,13 @@ internal fun RemoteContent(
   ScreenScaffold { contentPadding ->
     BoxWithConstraints(Modifier.fillMaxSize().padding(contentPadding)) {
       val screenWidth = maxWidth
-      val bottomButtonSize = if (maxHeight < 165.dp) 34.dp else 38.dp
-      val bottomIconSize = if (maxHeight < 165.dp) 16.dp else 18.dp
+      val compact = maxHeight < 165.dp
+      val verticalInset = if (compact) 0.dp else 2.dp
+      val bottomTouchHeight = if (compact) 40.dp else 48.dp
+      val bottomButtonSize = if (compact) 34.dp else 38.dp
+      val bottomIconSize = if (compact) 16.dp else 18.dp
       Column(
-        modifier = Modifier.fillMaxSize().padding(top = 2.dp, bottom = 2.dp),
+        modifier = Modifier.fillMaxSize().padding(vertical = verticalInset),
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
         StatusChip(
@@ -133,18 +133,18 @@ internal fun RemoteContent(
           modifier = Modifier.widthIn(max = screenWidth * 0.68f),
         )
         BoxWithConstraints(
-          modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 2.dp),
+          modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = verticalInset),
           contentAlignment = Alignment.Center,
         ) {
-          val shutterSize = minOf(maxWidth * 0.64f, maxHeight).coerceAtLeast(72.dp)
+          val shutterSize = minOf(maxWidth * 0.64f, maxHeight)
           ShutterButton(
             enabled = state is RemoteState.Connected || countdown != null,
             countdown = countdown,
             pulse = pulse,
+            flash = flash,
             onClick = onShoot,
             modifier = Modifier.size(shutterSize),
           )
-          ShutterFlashRing(flash = flash, modifier = Modifier.size(shutterSize))
         }
         Row(
           horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -157,7 +157,7 @@ internal fun RemoteContent(
           Box(
             contentAlignment = Alignment.Center,
             modifier =
-              Modifier.size(48.dp)
+              Modifier.size(width = 48.dp, height = bottomTouchHeight)
                 .clickable(
                   interactionSource = settingsInteraction,
                   indication = null,
@@ -269,16 +269,28 @@ private fun RemoteReadyPreview() {
 @Composable
 private fun StatusChip(state: RemoteState, onClick: () -> Unit, modifier: Modifier = Modifier) {
   val connected = state is RemoteState.Connected
+  val connecting = state is RemoteState.Connecting
   val label =
     when (state) {
       is RemoteState.Connected -> state.host.name
-      is RemoteState.Connecting -> stringResource(R.string.status_connecting, state.host.name)
+      is RemoteState.Connecting -> state.host.name
       RemoteState.Starting -> stringResource(R.string.status_starting)
       else -> stringResource(R.string.status_choose_phone)
     }
+  val a11yDescription =
+    when (state) {
+      is RemoteState.Connected -> stringResource(R.string.status_connected, state.host.name)
+      is RemoteState.Connecting -> stringResource(R.string.status_connecting, state.host.name)
+      else -> null
+    }
   CompactButton(
     onClick = onClick,
-    modifier = modifier,
+    modifier =
+      if (a11yDescription != null) {
+        modifier.semantics { contentDescription = a11yDescription }
+      } else {
+        modifier
+      },
     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp),
     colors =
       if (connected)
@@ -290,19 +302,21 @@ private fun StatusChip(state: RemoteState, onClick: () -> Unit, modifier: Modifi
       else ButtonDefaults.outlinedButtonColors(),
     border = if (connected) null else ButtonDefaults.outlinedButtonBorder(enabled = true),
     icon = {
-      if (connected) {
-        Box(
-          modifier =
-            Modifier.size(7.dp)
-              .clip(CircleShape)
-              .background(MaterialTheme.colorScheme.primary)
-        )
-      } else {
-        Icon(
-          painter = painterResource(R.drawable.ic_bluetooth),
-          contentDescription = null,
-          modifier = Modifier.size(14.dp),
-        )
+      when {
+        connected ->
+          Box(
+            modifier =
+              Modifier.size(7.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primary)
+          )
+        connecting -> CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+        else ->
+          Icon(
+            painter = painterResource(R.drawable.ic_bluetooth),
+            contentDescription = null,
+            modifier = Modifier.size(14.dp),
+          )
       }
     },
     label = {
@@ -316,7 +330,7 @@ private fun StatusChip(state: RemoteState, onClick: () -> Unit, modifier: Modifi
   )
 }
 
-/** Compact pill showing active timer (`3s`/`5s`/`10s`) or "Solo" without one; tap cycles timer. */
+/** Compact pill showing active timer (`3s`/`5s`/`10s`) or "Off" without one; tap cycles timer. */
 @Composable
 private fun ModeTimerPill(timerSeconds: Int, onClick: () -> Unit) {
   val timerActive = timerSeconds > 0

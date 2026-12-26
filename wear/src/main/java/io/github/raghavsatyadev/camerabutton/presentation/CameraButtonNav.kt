@@ -26,6 +26,8 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -104,8 +106,10 @@ private val RouteListSaver: Saver<SnapshotStateList<Route>, List<String>> =
 @Composable
 fun CameraButtonNav(viewModel: RemoteViewModel) {
   val state by viewModel.state.collectAsStateWithLifecycle()
+  val countdown by viewModel.countdown.collectAsStateWithLifecycle()
   val settings by viewModel.settings.collectAsStateWithLifecycle()
   val settingsLoaded by viewModel.settingsLoaded.collectAsStateWithLifecycle()
+  val haptics = LocalHapticFeedback.current
   val backStack = rememberSaveable(saver = RouteListSaver) { mutableStateListOf<Route>(Route.Remote) }
   var error by remember { mutableStateOf<Int?>(null) }
 
@@ -113,6 +117,23 @@ fun CameraButtonNav(viewModel: RemoteViewModel) {
   // the first real screen is up.
   ReportDrawnWhen { settingsLoaded && state != RemoteState.Starting }
 
+  LaunchedEffect(viewModel) {
+    viewModel.shots.collect { event ->
+      when (event) {
+        ShotEvent.Tick -> haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+        is ShotEvent.Fired ->
+          haptics.performHapticFeedback(
+            if (event.sent) HapticFeedbackType.Confirm else HapticFeedbackType.Reject
+          )
+      }
+    }
+  }
+  LaunchedEffect(countdown != null) {
+    if (countdown != null && backStack.lastOrNull() != Route.Remote) {
+      backStack.clear()
+      backStack.add(Route.Remote)
+    }
+  }
   LaunchedEffect(Unit) { viewModel.messages.collect { error = it } }
   // Picking a phone on the devices screen returns to the shutter as soon as it connects.
   LaunchedEffect(state) {

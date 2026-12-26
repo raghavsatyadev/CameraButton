@@ -4,7 +4,9 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawWithCache
@@ -33,11 +35,13 @@ internal fun Modifier.luminousReadyRing(
   connected: Boolean,
   seedColor: Color,
   strokeWidth: Dp = 2.5.dp,
+  visible: Boolean = true,
 ): Modifier = composed {
   val animate = connected && animationsEnabled()
   val warm = remember(seedColor) { seedColor.hueShiftedLuminance(16f, 0.14f) }
   val cool = remember(seedColor) { seedColor.hueShiftedLuminance(-14f, 0.06f) }
   val phase = remember { Animatable(STATIC_PHASE) }
+  val isVisible by rememberUpdatedState(visible)
 
   LaunchedEffect(animate) {
     if (animate) {
@@ -74,6 +78,7 @@ internal fun Modifier.luminousReadyRing(
     val stroke = Stroke(width = strokePx)
 
     onDrawBehind {
+      if (!isVisible) return@onDrawBehind
       val angle = phase.value
       val dx = cos(angle) * ringRadius
       val dy = sin(angle) * ringRadius

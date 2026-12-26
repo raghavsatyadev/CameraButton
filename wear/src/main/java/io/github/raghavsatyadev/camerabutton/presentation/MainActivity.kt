@@ -65,7 +65,12 @@ class MainActivity : ComponentActivity() {
 
   /** Programmable hardware buttons on watches that have them also fire the shutter. */
   override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
-    if (keyCode in STEM_KEYS && event.repeatCount == 0) {
+    if (
+      keyCode in STEM_KEYS &&
+        event.repeatCount == 0 &&
+        viewModel.settingsLoaded.value &&
+        viewModel.settings.value.onboardingCompleted
+    ) {
       viewModel.shoot()
       return true
     }

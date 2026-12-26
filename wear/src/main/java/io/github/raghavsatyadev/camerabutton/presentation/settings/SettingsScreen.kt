@@ -31,9 +31,7 @@ import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.material3.lazy.ResponsiveTransformationSpec
 import androidx.wear.compose.material3.lazy.TransformationSpec
-import androidx.wear.compose.material3.lazy.TransformationVariableSpec
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
@@ -110,7 +108,7 @@ internal fun SettingsContent(
   onReportBug: () -> Unit = {},
 ) {
   val listState = rememberTransformingLazyColumnState()
-  val spec = rememberSettingsTransformationSpec()
+  val spec = rememberTransformationSpec()
 
   ScreenScaffold(scrollState = listState) { contentPadding ->
     val bg = MaterialTheme.colorScheme.background
@@ -326,31 +324,6 @@ private fun SettingsLightPreview() {
 }
 
 private val TOP_SCRIM_HEIGHT = 30.dp
-
-@Composable
-private fun rememberSettingsTransformationSpec(): TransformationSpec =
-  rememberTransformationSpec(
-    ResponsiveTransformationSpec.smallScreen(
-      contentAlpha =
-        TransformationVariableSpec(
-          0f,
-          transformationZoneEnterFraction = 0.35f,
-          transformationZoneExitFraction = 0.95f,
-        ),
-      containerAlpha = TransformationVariableSpec(0.3f),
-      scale = TransformationVariableSpec(0.6f),
-    ),
-    ResponsiveTransformationSpec.largeScreen(
-      contentAlpha =
-        TransformationVariableSpec(
-          0f,
-          transformationZoneEnterFraction = 0.4f,
-          transformationZoneExitFraction = 1f,
-        ),
-      containerAlpha = TransformationVariableSpec(0.3f),
-      scale = TransformationVariableSpec(0.55f),
-    ),
-  )
 
 @Composable
 private fun TransformingLazyColumnItemScope.Header(text: String, spec: TransformationSpec) {

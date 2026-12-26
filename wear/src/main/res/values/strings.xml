@@ -23,7 +23,8 @@
     <string name="timer_off">Timer off</string>
     <string name="timer_short">%1$ds</string>
     <string name="timer_seconds">%1$d seconds</string>
-    <string name="mode_solo_short">Solo</string>
+    <string name="mode_solo_short">Off</string>
+    <string name="status_connected">Connected to %1$s</string>
     <string name="status_connecting">Connecting to %1$s</string>
     <string name="status_starting">Starting…</string>
     <string name="status_choose_phone">Connect</string>

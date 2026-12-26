@@ -64,6 +64,7 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
         if (it !is RemoteState.Connected && _countdown.value != null) {
           timer?.cancel()
           _countdown.value = null
+          _shots.tryEmit(ShotEvent.Fired(sent = false))
         }
       }
     }
@@ -76,7 +77,10 @@ class RemoteViewModel(application: Application) : AndroidViewModel(application) 
       _countdown.value = null
       return
     }
-    if (state.value !is RemoteState.Connected) return
+    if (state.value !is RemoteState.Connected) {
+      _shots.tryEmit(ShotEvent.Fired(sent = false))
+      return
+    }
     if (timer?.isActive == true) return
     val seconds = settings.value.timerSeconds
     val wakeLock =
