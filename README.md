@@ -38,6 +38,8 @@ Your watch pairs as a standard Bluetooth remote and presses a key in your phone'
 3. Tap **Connect**, then **Pair**, and pair the watch from your phone's Bluetooth settings.
 4. Open any camera app on your phone and tap the red shutter button (or press a hardware side button) on your watch.
 
+Tip: You can keep CameraButton updated alongside other GitHub-released apps with [ReleaseDeck](https://github.com/raghavsatyadev/ReleaseDeck).
+
 > [!NOTE]
 > If your phone connects and drops right away, forget the Bluetooth pairing on both your phone and watch, then pair again while Camera Button is open on the watch.
 
@@ -78,6 +80,11 @@ All user settings except `onboardingCompleted` can be exported or imported as JS
 </details>
 
 ---
+
+## Related Projects
+
+- [ReleaseDeck](https://github.com/raghavsatyadev/ReleaseDeck): Tracks and updates GitHub-released apps on Android and desktop.
+- [AppKit](https://github.com/raghavsatyadev/AppKit): Shared Kotlin and Compose Multiplatform modules used by CameraButton.
 
 ## Support
 
