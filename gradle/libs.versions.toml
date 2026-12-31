@@ -3,7 +3,7 @@
 
 [versions]
 wearCompose = "1.8.0-beta01"
-wearToolingPreview = "1.0.0"
+wearToolingPreview = "1.1.0-alpha01"
 wearRemoteInteractions = "1.3.0-rc01"
 # lifecycle-service is not in AppKit: keep this on AppKit's `lifecycle` version.
 lifecycle = "2.12.0-rc01"

@@ -3,8 +3,12 @@ import java.util.Properties
 plugins {
   alias(appkit.plugins.android.application)
   alias(appkit.plugins.compose.compiler)
-  alias(appkit.plugins.hotswan.compiler)
   alias(appkit.plugins.baselineprofile)
+}
+
+// Compose HotSwan hot reload is opt-in (-Photswan=true), matching sibling apps.
+if (providers.gradleProperty("hotswan").orNull == "true") {
+  apply(plugin = "com.github.skydoves.compose.hotswan.compiler")
 }
 
 val secretProps =
