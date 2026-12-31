@@ -27,8 +27,8 @@ android {
   defaultConfig {
     minSdk = 30
     targetSdk = 37
-    versionCode = 12
-    versionName = "2.0.10"
+    versionCode = 13
+    versionName = "2.0.11"
   }
 
   flavorDimensions += "isPlayStoreVersion"
