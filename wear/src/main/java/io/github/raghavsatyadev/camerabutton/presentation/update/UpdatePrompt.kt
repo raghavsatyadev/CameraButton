@@ -20,11 +20,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.material3.AlertDialog
 import androidx.wear.compose.material3.AlertDialogDefaults
-import androidx.wear.compose.material3.CircularProgressIndicator
-import androidx.wear.compose.material3.LinearProgressIndicator
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
+import io.github.raghavsatyadev.appkit.energy.EnergyBar
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
 import io.github.raghavsatyadev.appkit.updater.AppUpdateState
 import io.github.raghavsatyadev.appkit.updater.AppUpdates
 import io.github.raghavsatyadev.camerabutton.CameraButtonApp
@@ -72,7 +73,8 @@ internal fun UpdateDialog(state: AppUpdateState, onConfirm: () -> Unit, onDismis
     if (state is AppUpdateState.Downloading) lastProgress.value = state.progress?.coerceIn(0f, 1f)
   }
   val titleText = stringResource(R.string.update_title, (version ?: lastVersion.value).orEmpty())
-  val showDownloading = if (isVisible) state is AppUpdateState.Downloading else lastDownloading.value
+  val showDownloading =
+    if (isVisible) state is AppUpdateState.Downloading else lastDownloading.value
   if (showDownloading) {
     val progress =
       if (state is AppUpdateState.Downloading) state.progress?.coerceIn(0f, 1f)
@@ -89,9 +91,13 @@ internal fun UpdateDialog(state: AppUpdateState, onConfirm: () -> Unit, onDismis
         ) {
           Text(stringResource(R.string.update_downloading), textAlign = TextAlign.Center)
           if (progress != null) {
-            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+            EnergyBar(
+              progress = { progress },
+              hue = EnergyHue.Gold,
+              modifier = Modifier.fillMaxWidth(),
+            )
           } else {
-            CircularProgressIndicator(modifier = Modifier.size(28.dp))
+            EnergyOpenRing(hue = EnergyHue.Gold, size = 28.dp)
           }
         }
       },

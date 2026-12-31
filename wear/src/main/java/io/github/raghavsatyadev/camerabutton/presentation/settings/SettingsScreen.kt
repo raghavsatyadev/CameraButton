@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -38,6 +39,9 @@ import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
 import io.github.raghavsatyadev.appkit.diagnostics.DiagnosticsManager
 import io.github.raghavsatyadev.appkit.diagnostics.ReportKind
+import io.github.raghavsatyadev.appkit.energy.AuroraShape
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.appkit.theme.rememberThemeRevealTrigger
 import io.github.raghavsatyadev.camerabutton.R
@@ -116,171 +120,182 @@ internal fun SettingsContent(
       remember(bg) {
         Brush.verticalGradient(0f to bg, 0.55f to bg.copy(alpha = 0.92f), 1f to Color.Transparent)
       }
-    Box(modifier = Modifier.fillMaxSize()) {
+    val auroraTime = remember { mutableFloatStateOf(0f) }
+    Box(
+      modifier =
+        Modifier.fillMaxSize()
+          .background(bg)
+          .aurora(
+            hue = { EnergyHue.Gold },
+            shape = AuroraShape.HORIZON,
+            time = auroraTime,
+            gain = { 0.28f },
+          )
+    ) {
       TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
-      item { Header(stringResource(R.string.settings_theme), spec) }
-      item {
-        // One Light/Dark switch; the new colours are uncovered with a circle from the switch.
-        val reveal = rememberThemeRevealTrigger()
-        val dark = settings.themeMode.isDark
-        SwitchButton(
-          checked = dark,
-          onCheckedChange = { toDark ->
-            val mode = AppThemeMode.of(toDark)
-            reveal.run(mode) { onThemeMode(mode) }
-          },
-          modifier =
-            Modifier.minimumVerticalContentPadding(
-                ButtonDefaults.minimumVerticalListContentPadding
-              )
-              .fillMaxWidth()
-              .transformedHeight(this, spec)
-              .then(reveal.modifier),
-          transformation = SurfaceTransformation(spec),
-          secondaryLabel = {
-            Text(stringResource(if (dark) R.string.theme_dark else R.string.theme_light))
-          },
-          label = { Text(stringResource(R.string.settings_dark_theme)) },
-        )
-      }
-      item { Header(stringResource(R.string.settings_connections), spec) }
-      item {
-        Button(
-          onClick = onDevices,
-          modifier =
-            Modifier.minimumVerticalContentPadding(
-                ButtonDefaults.minimumVerticalListContentPadding
-              )
-              .fillMaxWidth()
-              .transformedHeight(this, spec),
-          transformation = SurfaceTransformation(spec),
-          secondaryLabel = { Text(stringResource(R.string.settings_phones_hint)) },
-          label = { Text(stringResource(R.string.settings_phones)) },
-        )
-      }
-      item { Header(stringResource(R.string.settings_shutter_key), spec) }
-      items(count = ShutterKey.entries.size) { index ->
-        val key = ShutterKey.entries[index]
-        RadioButton(
-          selected = settings.shutterKey == key,
-          onSelect = { onShutterKey(key) },
-          modifier =
-            Modifier.minimumVerticalContentPadding(
-                ButtonDefaults.minimumVerticalListContentPadding
-              )
-              .fillMaxWidth()
-              .transformedHeight(this, spec),
-          transformation = SurfaceTransformation(spec),
-          secondaryLabel = {
-            Text(stringResource(key.hint), maxLines = 2, overflow = TextOverflow.Ellipsis)
-          },
-          label = { Text(stringResource(key.label)) },
-        )
-      }
-      item { Header(stringResource(R.string.settings_timer), spec) }
-      items(count = SettingsRepository.TIMER_CHOICES.size) { index ->
-        val seconds = SettingsRepository.TIMER_CHOICES[index]
-        RadioButton(
-          selected = settings.timerSeconds == seconds,
-          onSelect = { onTimer(seconds) },
-          modifier =
-            Modifier.minimumVerticalContentPadding(
-                ButtonDefaults.minimumVerticalListContentPadding
-              )
-              .fillMaxWidth()
-              .transformedHeight(this, spec),
-          transformation = SurfaceTransformation(spec),
-          label = {
-            Text(
-              text =
-                if (seconds == 0) stringResource(R.string.timer_off)
-                else stringResource(R.string.timer_seconds, seconds),
-              style =
-                androidx.wear.compose.material3.MaterialTheme.typography.labelLarge.copy(
-                  fontFeatureSettings = "tnum"
-                ),
-            )
-          },
-        )
-      }
-      item { Header(stringResource(R.string.settings_screen), spec) }
-      item {
-        SwitchButton(
-          checked = settings.keepScreenOn,
-          onCheckedChange = onKeepScreenOn,
-          modifier =
-            Modifier.minimumVerticalContentPadding(
-                ButtonDefaults.minimumVerticalListContentPadding
-              )
-              .fillMaxWidth()
-              .transformedHeight(this, spec),
-          transformation = SurfaceTransformation(spec),
-          secondaryLabel = {
-            Text(
-              stringResource(R.string.settings_keep_screen_on_hint),
-              maxLines = 2,
-              overflow = TextOverflow.Ellipsis,
-            )
-          },
-          label = { Text(stringResource(R.string.settings_keep_screen_on)) },
-        )
-      }
-      item { Header(stringResource(R.string.settings_guide), spec) }
-      item {
-        Button(
-          onClick = onSetupGuide,
-          modifier =
-            Modifier.minimumVerticalContentPadding(
-                ButtonDefaults.minimumVerticalListContentPadding
-              )
-              .fillMaxWidth()
-              .transformedHeight(this, spec),
-          transformation = SurfaceTransformation(spec),
-          secondaryLabel = { Text(stringResource(R.string.settings_setup_guide_hint)) },
-          label = { Text(stringResource(R.string.settings_setup_guide)) },
-        )
-      }
-      item { Header(stringResource(R.string.settings_diagnostics), spec) }
-      item {
-        SwitchButton(
-          checked = diagnosticsEnabled,
-          onCheckedChange = onDiagnostics,
-          modifier =
-            Modifier.minimumVerticalContentPadding(
-                ButtonDefaults.minimumVerticalListContentPadding
-              )
-              .fillMaxWidth()
-              .transformedHeight(this, spec),
-          transformation = SurfaceTransformation(spec),
-          secondaryLabel = {
-            Text(
-              stringResource(R.string.settings_crash_logs_hint),
-              maxLines = 2,
-              overflow = TextOverflow.Ellipsis,
-            )
-          },
-          label = { Text(stringResource(R.string.settings_crash_logs)) },
-        )
-      }
-      item {
-        Button(
-          onClick = onReportBug,
-          modifier =
-            Modifier.minimumVerticalContentPadding(
-                ButtonDefaults.minimumVerticalListContentPadding
-              )
-              .fillMaxWidth()
-              .transformedHeight(this, spec),
-          transformation = SurfaceTransformation(spec),
-          secondaryLabel =
-            if (hasPendingCrash) {
-              { Text(stringResource(R.string.diagnostics_crash_saved)) }
-            } else {
-              null
+        item { Header(stringResource(R.string.settings_theme), spec) }
+        item {
+          // One Light/Dark switch; the new colours are uncovered with a circle from the switch.
+          val reveal = rememberThemeRevealTrigger()
+          val dark = settings.themeMode.isDark
+          SwitchButton(
+            checked = dark,
+            onCheckedChange = { toDark ->
+              val mode = AppThemeMode.of(toDark)
+              reveal.run(mode) { onThemeMode(mode) }
             },
-          label = { Text(stringResource(R.string.diagnostics_report_bug)) },
-        )
-      }
+            modifier =
+              Modifier.minimumVerticalContentPadding(
+                  ButtonDefaults.minimumVerticalListContentPadding
+                )
+                .fillMaxWidth()
+                .transformedHeight(this, spec)
+                .then(reveal.modifier),
+            transformation = SurfaceTransformation(spec),
+            secondaryLabel = {
+              Text(stringResource(if (dark) R.string.theme_dark else R.string.theme_light))
+            },
+            label = { Text(stringResource(R.string.settings_dark_theme)) },
+          )
+        }
+        item { Header(stringResource(R.string.settings_connections), spec) }
+        item {
+          Button(
+            onClick = onDevices,
+            modifier =
+              Modifier.minimumVerticalContentPadding(
+                  ButtonDefaults.minimumVerticalListContentPadding
+                )
+                .fillMaxWidth()
+                .transformedHeight(this, spec),
+            transformation = SurfaceTransformation(spec),
+            secondaryLabel = { Text(stringResource(R.string.settings_phones_hint)) },
+            label = { Text(stringResource(R.string.settings_phones)) },
+          )
+        }
+        item { Header(stringResource(R.string.settings_shutter_key), spec) }
+        items(count = ShutterKey.entries.size) { index ->
+          val key = ShutterKey.entries[index]
+          RadioButton(
+            selected = settings.shutterKey == key,
+            onSelect = { onShutterKey(key) },
+            modifier =
+              Modifier.minimumVerticalContentPadding(
+                  ButtonDefaults.minimumVerticalListContentPadding
+                )
+                .fillMaxWidth()
+                .transformedHeight(this, spec),
+            transformation = SurfaceTransformation(spec),
+            secondaryLabel = {
+              Text(stringResource(key.hint), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            },
+            label = { Text(stringResource(key.label)) },
+          )
+        }
+        item { Header(stringResource(R.string.settings_timer), spec) }
+        items(count = SettingsRepository.TIMER_CHOICES.size) { index ->
+          val seconds = SettingsRepository.TIMER_CHOICES[index]
+          RadioButton(
+            selected = settings.timerSeconds == seconds,
+            onSelect = { onTimer(seconds) },
+            modifier =
+              Modifier.minimumVerticalContentPadding(
+                  ButtonDefaults.minimumVerticalListContentPadding
+                )
+                .fillMaxWidth()
+                .transformedHeight(this, spec),
+            transformation = SurfaceTransformation(spec),
+            label = {
+              Text(
+                text =
+                  if (seconds == 0) stringResource(R.string.timer_off)
+                  else stringResource(R.string.timer_seconds, seconds),
+                style =
+                  androidx.wear.compose.material3.MaterialTheme.typography.labelLarge.copy(
+                    fontFeatureSettings = "tnum"
+                  ),
+              )
+            },
+          )
+        }
+        item { Header(stringResource(R.string.settings_screen), spec) }
+        item {
+          SwitchButton(
+            checked = settings.keepScreenOn,
+            onCheckedChange = onKeepScreenOn,
+            modifier =
+              Modifier.minimumVerticalContentPadding(
+                  ButtonDefaults.minimumVerticalListContentPadding
+                )
+                .fillMaxWidth()
+                .transformedHeight(this, spec),
+            transformation = SurfaceTransformation(spec),
+            secondaryLabel = {
+              Text(
+                stringResource(R.string.settings_keep_screen_on_hint),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+              )
+            },
+            label = { Text(stringResource(R.string.settings_keep_screen_on)) },
+          )
+        }
+        item { Header(stringResource(R.string.settings_guide), spec) }
+        item {
+          Button(
+            onClick = onSetupGuide,
+            modifier =
+              Modifier.minimumVerticalContentPadding(
+                  ButtonDefaults.minimumVerticalListContentPadding
+                )
+                .fillMaxWidth()
+                .transformedHeight(this, spec),
+            transformation = SurfaceTransformation(spec),
+            secondaryLabel = { Text(stringResource(R.string.settings_setup_guide_hint)) },
+            label = { Text(stringResource(R.string.settings_setup_guide)) },
+          )
+        }
+        item { Header(stringResource(R.string.settings_diagnostics), spec) }
+        item {
+          SwitchButton(
+            checked = diagnosticsEnabled,
+            onCheckedChange = onDiagnostics,
+            modifier =
+              Modifier.minimumVerticalContentPadding(
+                  ButtonDefaults.minimumVerticalListContentPadding
+                )
+                .fillMaxWidth()
+                .transformedHeight(this, spec),
+            transformation = SurfaceTransformation(spec),
+            secondaryLabel = {
+              Text(
+                stringResource(R.string.settings_crash_logs_hint),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+              )
+            },
+            label = { Text(stringResource(R.string.settings_crash_logs)) },
+          )
+        }
+        item {
+          Button(
+            onClick = onReportBug,
+            modifier =
+              Modifier.minimumVerticalContentPadding(
+                  ButtonDefaults.minimumVerticalListContentPadding
+                )
+                .fillMaxWidth()
+                .transformedHeight(this, spec),
+            transformation = SurfaceTransformation(spec),
+            secondaryLabel =
+              if (hasPendingCrash) {
+                { Text(stringResource(R.string.diagnostics_crash_saved)) }
+              } else {
+                null
+              },
+            label = { Text(stringResource(R.string.diagnostics_report_bug)) },
+          )
+        }
       }
       // Masks headers and rows while they pass behind TimeText during scrolling.
       Box(

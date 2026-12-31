@@ -1,8 +1,12 @@
 package io.github.raghavsatyadev.camerabutton.presentation.devices
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -30,6 +34,9 @@ import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
+import io.github.raghavsatyadev.appkit.energy.AuroraShape
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.bluetooth.Host
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
@@ -51,6 +58,9 @@ internal fun DevicesContent(
   val active = state.connectedAddress()
   val activeHost = hosts.firstOrNull { it.address == active }
 
+  val devicesHue = if (activeHost != null) EnergyHue.Emerald else EnergyHue.Cobalt
+  val auroraTime = remember { mutableFloatStateOf(0f) }
+
   ScreenScaffold(
     scrollState = listState,
     edgeButton = {
@@ -60,7 +70,19 @@ internal fun DevicesContent(
       }
     },
   ) { contentPadding ->
-    TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
+    TransformingLazyColumn(
+      state = listState,
+      contentPadding = contentPadding,
+      modifier =
+        Modifier.fillMaxSize()
+          .background(MaterialTheme.colorScheme.background)
+          .aurora(
+            hue = { devicesHue },
+            shape = AuroraShape.HORIZON,
+            time = auroraTime,
+            gain = { 0.34f },
+          ),
+    ) {
       item {
         ListHeader(
           modifier =

@@ -1,6 +1,7 @@
 package io.github.raghavsatyadev.camerabutton.presentation.theme
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.font.Font
@@ -11,6 +12,10 @@ import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.MotionScheme
 import androidx.wear.compose.material3.Typography
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.energyDarkColorScheme
+import io.github.raghavsatyadev.appkit.energy.energyLightColorScheme
 import io.github.raghavsatyadev.camerabutton.R
 
 private const val TabularNumerals = "tnum"
@@ -50,8 +55,10 @@ private fun wearGoogleSansFlex(
 }
 
 private val WearHeroFamily = wearGoogleSansFlex(opsz = 72f, rond = WatchExpressiveRond, wdth = 96f)
-private val WearNumeralFamily = wearGoogleSansFlex(opsz = 56f, rond = WatchExpressiveRond, wdth = 96f)
-private val WearTitleLabelFamily = wearGoogleSansFlex(opsz = 24f, rond = WatchExpressiveRond, wdth = 100f)
+private val WearNumeralFamily =
+  wearGoogleSansFlex(opsz = 56f, rond = WatchExpressiveRond, wdth = 96f)
+private val WearTitleLabelFamily =
+  wearGoogleSansFlex(opsz = 24f, rond = WatchExpressiveRond, wdth = 100f)
 private val WearBodyFamily = wearGoogleSansFlex(opsz = 16f, rond = WatchBodyRond, wdth = 100f)
 
 private val BaseWearTypography = Typography(defaultFontFamily = WearBodyFamily)
@@ -167,79 +174,82 @@ internal val CameraButtonTypography =
       ),
   )
 
-/**
- * From the logo: the red shutter on indigo-violet, on OLED black. Secondary containers stay violet so
- * the shutter is the only red on screen.
- */
+/** Borealis Gold shutter + Cobalt pairing on pure OLED black (`#000000`) and smoked glass. */
 private val BrandColors =
   ColorScheme(
-    primary = Color(0xFFFF9288),
-    primaryDim = Color(0xFFFF544C),
-    primaryContainer = Color(0xFF801B19),
-    onPrimary = Color(0xFF580005),
-    onPrimaryContainer = Color(0xFFFFDEDA),
-    secondary = Color(0xFFC8BFFC),
-    secondaryContainer = Color(0xFF423B6F),
-    onSecondary = Color(0xFF272053),
-    onSecondaryContainer = Color(0xFFE8E2FF),
-    tertiary = Color(0xFFA9C7FF),
-    tertiaryContainer = Color(0xFF064281),
-    onTertiary = Color(0xFF002753),
-    onTertiaryContainer = Color(0xFFDAE6FF),
-    surfaceContainerLow = Color(0xFF1B1828),
-    surfaceContainer = Color(0xFF211D2F),
-    surfaceContainerHigh = Color(0xFF292539),
-    onSurface = Color(0xFFE9E4EA),
-    onSurfaceVariant = Color(0xFFC4BFCA),
-    outline = Color(0xFF8E8A94),
-    outlineVariant = Color(0xFF464159),
+    primary = EnergyHue.Gold.core,
+    primaryDim = EnergyHue.Gold.mid,
+    primaryContainer = Color(0xFF2B2108),
+    onPrimary = Color(0xFF07130D),
+    onPrimaryContainer = Color(0xFFFFF2CC),
+    secondary = EnergyHue.Cobalt.darkInk,
+    secondaryContainer = Color(0xFF101F3A),
+    onSecondary = Color(0xFF07130D),
+    onSecondaryContainer = Color(0xFFDCEAFF),
+    tertiary = EnergyHue.Emerald.darkInk,
+    tertiaryContainer = Color(0xFF08261B),
+    onTertiary = Color(0xFF07130D),
+    onTertiaryContainer = Color(0xFFD3FFE9),
+    surfaceContainerLow = Color(0xFF0B0D12),
+    surfaceContainer = Color(0xFF12151D),
+    surfaceContainerHigh = Color(0xFF1A1E28),
+    onSurface = Color(0xFFF5F7FA),
+    onSurfaceVariant = Color(0xFFA8B0BD),
+    outline = Color(0xFF475061),
+    outlineVariant = Color(0xFF232834),
     background = Color(0xFF000000),
-    onBackground = Color(0xFFE9E4EA),
-    error = Color(0xFFFFB692),
-    errorContainer = Color(0xFF722D00),
-    onError = Color(0xFF481A00),
-    onErrorContainer = Color(0xFFFFDFD1),
+    onBackground = Color(0xFFF5F7FA),
+    error = EnergyHue.Coral.darkInk,
+    errorContainer = Color(0xFF331116),
+    onError = Color(0xFF07130D),
+    onErrorContainer = Color(0xFFFFDCE0),
   )
 
-/** Daylight variant of [BrandColors]: pale violet surfaces with a deeper shutter red for contrast. */
+/** Borealis daylight variant: pure `#FFFFFF` canvas, crystal frost glass, deep Gold & Cobalt. */
 private val BrandLightColors =
   ColorScheme(
-    primary = Color(0xFFBA191E),
-    primaryDim = Color(0xFF941919),
-    primaryContainer = Color(0xFFFFDAD6),
+    primary = EnergyHue.Gold.ink,
+    primaryDim = EnergyHue.Gold.core,
+    primaryContainer = Color(0xFFFFF3CC),
     onPrimary = Color(0xFFFFFFFF),
-    onPrimaryContainer = Color(0xFF500004),
-    secondary = Color(0xFF5E588D),
-    secondaryContainer = Color(0xFFE5DEFF),
+    onPrimaryContainer = Color(0xFF261A00),
+    secondary = EnergyHue.Cobalt.ink,
+    secondaryContainer = Color(0xFFDCEAFF),
     onSecondary = Color(0xFFFFFFFF),
-    onSecondaryContainer = Color(0xFF231C4E),
-    tertiary = Color(0xFF315F9F),
-    tertiaryContainer = Color(0xFFD6E3FF),
+    onSecondaryContainer = Color(0xFF0A1F44),
+    tertiary = EnergyHue.Emerald.ink,
+    tertiaryContainer = Color(0xFFD2F7E4),
     onTertiary = Color(0xFFFFFFFF),
-    onTertiaryContainer = Color(0xFF00234B),
-    surfaceContainerLow = Color(0xFFF7F2F7),
-    surfaceContainer = Color(0xFFF1ECF2),
-    surfaceContainerHigh = Color(0xFFEBE6ED),
-    onSurface = Color(0xFF1E1D22),
-    onSurfaceVariant = Color(0xFF48454E),
-    outline = Color(0xFF79757F),
-    outlineVariant = Color(0xFFC9C4D0),
-    background = Color(0xFFFDF8FD),
-    onBackground = Color(0xFF1E1D22),
-    error = Color(0xFF9F4200),
-    errorContainer = Color(0xFFFFDBCB),
+    onTertiaryContainer = Color(0xFF052919),
+    surfaceContainerLow = Color(0xFFF7F9FC),
+    surfaceContainer = Color(0xFFEFF3F8),
+    surfaceContainerHigh = Color(0xFFE6ECF5),
+    onSurface = Color(0xFF07130D),
+    onSurfaceVariant = Color(0xFF4B5563),
+    outline = Color(0xFF94A3B8),
+    outlineVariant = Color(0xFFD8E0EB),
+    background = Color(0xFFFFFFFF),
+    onBackground = Color(0xFF07130D),
+    error = EnergyHue.Coral.ink,
+    errorContainer = Color(0xFFFFDCE0),
     onError = Color(0xFFFFFFFF),
-    onErrorContainer = Color(0xFF411700),
+    onErrorContainer = Color(0xFF3D0A10),
   )
 
-/** Both themes always use the logo's palette, never the watch face's colours. */
+/** Borealis Wear OS theme syncing Wear M3 + AppKit Energy tokens and signature Gold hue. */
 @Composable
 fun CameraButtonTheme(dark: Boolean = true, content: @Composable () -> Unit) {
   val colors = if (dark) BrandColors else BrandLightColors
-  MaterialTheme(
-    colorScheme = colors,
-    typography = CameraButtonTypography,
-    motionScheme = MotionScheme.expressive(),
-    content = content,
-  )
+  val energyScheme =
+    if (dark) energyDarkColorScheme(EnergyHue.Gold) else energyLightColorScheme(EnergyHue.Gold)
+  CompositionLocalProvider(LocalAppEnergyHue provides EnergyHue.Gold) {
+    androidx.compose.material3.MaterialTheme(colorScheme = energyScheme) {
+      MaterialTheme(
+        colorScheme = colors,
+        typography = CameraButtonTypography,
+        motionScheme = MotionScheme.expressive(),
+        content = content,
+      )
+    }
+  }
 }

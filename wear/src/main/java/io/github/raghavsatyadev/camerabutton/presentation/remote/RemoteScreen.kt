@@ -1,6 +1,5 @@
 package io.github.raghavsatyadev.camerabutton.presentation.remote
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.Spring
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,13 +22,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -40,15 +38,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.CircularProgressIndicator
-import androidx.wear.compose.material3.CompactButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
+import io.github.raghavsatyadev.appkit.energy.AuroraShape
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.bluetooth.Host
@@ -74,14 +74,12 @@ fun RemoteScreen(viewModel: RemoteViewModel, onDevices: () -> Unit, onSettings: 
     var pulseJob: Job? = null
     viewModel.shots.collect { event ->
       if (event is ShotEvent.Fired && event.sent) {
-        // Only a really sent key gets the flash; reduced motion keeps the haptic alone.
         if (flashEnabled) scope.launch { flash.playShutterFlash() }
         pulseJob?.cancel()
-        pulseJob =
-          scope.launch {
-            pulse.animateTo(0.86f, tween(70))
-            pulse.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
-          }
+        pulseJob = scope.launch {
+          pulse.animateTo(0.86f, tween(70))
+          pulse.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
+        }
       }
     }
   }
@@ -100,8 +98,8 @@ fun RemoteScreen(viewModel: RemoteViewModel, onDevices: () -> Unit, onSettings: 
 }
 
 /**
- * Hero-first Wear OS home screen: subtle live phone pill on top, one unmistakable giant shutter
- * button in the center, and a compact mode/timer pill + Settings button along the bottom curve.
+ * Borealis Wear OS home screen: ambient Gold/Cobalt aurora halo on pure black/white, glass live
+ * phone pill on top, volumetric Gold shutter orb in the center, and glass timer + Settings pills.
  */
 @Composable
 internal fun RemoteContent(
@@ -115,8 +113,22 @@ internal fun RemoteContent(
   onDevices: () -> Unit,
   onSettings: () -> Unit,
 ) {
+  val connected = state is RemoteState.Connected || countdown != null
+  val haloHue = if (connected) EnergyHue.Gold else EnergyHue.Cobalt
+  val auroraTime = remember { mutableFloatStateOf(0f) }
+
   ScreenScaffold { contentPadding ->
-    BoxWithConstraints(Modifier.fillMaxSize().padding(contentPadding)) {
+    BoxWithConstraints(
+      Modifier.fillMaxSize()
+        .background(MaterialTheme.colorScheme.background)
+        .aurora(
+          hue = { haloHue },
+          shape = AuroraShape.HALO,
+          time = auroraTime,
+          gain = { if (connected) 0.44f else 0.24f },
+        )
+        .padding(contentPadding)
+    ) {
       val screenWidth = maxWidth
       val compact = maxHeight < 165.dp
       val verticalInset = if (compact) 0.dp else 2.dp
@@ -129,7 +141,7 @@ internal fun RemoteContent(
         StatusChip(
           state = state,
           onClick = onDevices,
-          modifier = Modifier.widthIn(max = screenWidth * 0.68f),
+          modifier = Modifier.widthIn(max = screenWidth * 0.72f),
         )
         BoxWithConstraints(
           modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = verticalInset),
@@ -137,7 +149,7 @@ internal fun RemoteContent(
         ) {
           val shutterSize = minOf(maxWidth * 0.64f, maxHeight)
           ShutterButton(
-            enabled = state is RemoteState.Connected || countdown != null,
+            enabled = connected,
             countdown = countdown,
             pulse = pulse,
             flash = flash,
@@ -146,7 +158,7 @@ internal fun RemoteContent(
           )
         }
         Row(
-          horizontalArrangement = Arrangement.spacedBy(2.dp),
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
           ModeTimerPill(timerSeconds = timerSeconds, onClick = onTimer)
@@ -156,7 +168,7 @@ internal fun RemoteContent(
           Box(
             contentAlignment = Alignment.Center,
             modifier =
-              Modifier.size(48.dp)
+              Modifier.size(44.dp)
                 .clickable(
                   interactionSource = settingsInteraction,
                   indication = null,
@@ -165,23 +177,22 @@ internal fun RemoteContent(
                 )
                 .semantics { contentDescription = settingsLabel },
           ) {
-            Box(
-              contentAlignment = Alignment.Center,
+            GlassPanel(
+              shape = CircleShape,
               modifier =
-                Modifier.size(bottomButtonSize)
-                  .graphicsLayer {
-                    scaleX = settingsScale.value
-                    scaleY = settingsScale.value
-                  }
-                  .clip(CircleShape)
-                  .background(MaterialTheme.colorScheme.surfaceContainerLow),
+                Modifier.size(bottomButtonSize).graphicsLayer {
+                  scaleX = settingsScale.value
+                  scaleY = settingsScale.value
+                },
             ) {
-              Icon(
-                painter = painterResource(R.drawable.ic_settings),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(bottomIconSize),
-              )
+              Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Icon(
+                  painter = painterResource(R.drawable.ic_settings),
+                  contentDescription = null,
+                  tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                  modifier = Modifier.size(bottomIconSize),
+                )
+              }
             }
           }
         }
@@ -282,103 +293,83 @@ private fun StatusChip(state: RemoteState, onClick: () -> Unit, modifier: Modifi
       is RemoteState.Connecting -> stringResource(R.string.status_connecting, state.host.name)
       else -> null
     }
-  CompactButton(
-    onClick = onClick,
+  val chipHue = if (connected) EnergyHue.Emerald else EnergyHue.Cobalt
+  GlassPanel(
+    shape = CircleShape,
+    hue = chipHue,
+    glow = { if (connected) 0.45f else 0.22f },
     modifier =
-      if (a11yDescription != null) {
-        modifier.semantics { contentDescription = a11yDescription }
-      } else {
-        modifier
+      modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onClick).let { m ->
+        if (a11yDescription != null) m.semantics { contentDescription = a11yDescription } else m
       },
-    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 5.dp),
-    colors =
-      if (connected)
-        ButtonDefaults.filledTonalButtonColors(
-          containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-          contentColor = MaterialTheme.colorScheme.onSurface,
-          iconColor = MaterialTheme.colorScheme.primary,
-        )
-      else ButtonDefaults.outlinedButtonColors(),
-    border = if (connected) null else ButtonDefaults.outlinedButtonBorder(enabled = true),
-    icon = {
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
       when {
         connected ->
-          Box(
-            modifier =
-              Modifier.size(7.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary)
-          )
-        connecting -> CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+          Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(EnergyHue.Emerald.core))
+        connecting -> EnergyOpenRing(hue = EnergyHue.Cobalt, size = 14.dp)
         else ->
           Icon(
             painter = painterResource(R.drawable.ic_bluetooth),
             contentDescription = null,
+            tint = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.size(14.dp),
           )
       }
-    },
-    label = {
       Text(
         text = label,
+        color = MaterialTheme.colorScheme.onSurface,
         style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
-    },
-  )
+    }
+  }
 }
 
-/** Compact pill showing active timer (`3s`/`5s`/`10s`) or "Off" without one; tap cycles timer. */
+/** Compact glass pill showing active timer (`3s`/`5s`/`10s`) or "Off"; tap cycles timer. */
 @Composable
 private fun ModeTimerPill(timerSeconds: Int, onClick: () -> Unit) {
   val timerActive = timerSeconds > 0
-  val colorSpring = spring<Color>(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow)
-  val container by
-    animateColorAsState(
-      targetValue =
-        if (timerActive) MaterialTheme.colorScheme.surfaceContainerHigh
-        else MaterialTheme.colorScheme.surfaceContainerLow,
-      animationSpec = colorSpring,
-      label = "modePillContainer",
-    )
-  val content by
-    animateColorAsState(
-      targetValue =
-        if (timerActive) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.onSurfaceVariant,
-      animationSpec = colorSpring,
-      label = "modePillContent",
-    )
   val label =
     if (timerActive) stringResource(R.string.timer_short, timerSeconds)
     else stringResource(R.string.mode_solo_short)
   val a11yDescription =
     if (timerActive) stringResource(R.string.timer_seconds, timerSeconds)
     else stringResource(R.string.timer_off)
-  CompactButton(
-    onClick = onClick,
-    modifier = Modifier.semantics { contentDescription = a11yDescription },
-    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-    colors =
-      ButtonDefaults.filledTonalButtonColors(
-        containerColor = container,
-        contentColor = content,
-        iconColor = content,
-      ),
-    icon = {
+  val contentTint =
+    if (timerActive) MaterialTheme.colorScheme.primary
+    else MaterialTheme.colorScheme.onSurfaceVariant
+  GlassPanel(
+    shape = CircleShape,
+    hue = if (timerActive) EnergyHue.Gold else null,
+    glow = { if (timerActive) 0.40f else 0f },
+    modifier =
+      Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onClick).semantics {
+        contentDescription = a11yDescription
+      },
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
       Icon(
         painter = painterResource(R.drawable.ic_timer),
         contentDescription = null,
+        tint = contentTint,
         modifier = Modifier.size(15.dp),
       )
-    },
-    label = {
       Text(
         text = label,
+        color = contentTint,
         style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
         maxLines = 1,
       )
-    },
-  )
+    }
+  }
 }

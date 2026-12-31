@@ -18,10 +18,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -49,6 +50,12 @@ import androidx.wear.compose.material3.SwipeToDismissBox
 import androidx.wear.compose.material3.Text as WearText
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
+import io.github.raghavsatyadev.appkit.energy.AuroraShape
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.LocalAppEnergyHue
+import io.github.raghavsatyadev.appkit.energy.aurora
+import io.github.raghavsatyadev.appkit.energy.energyDarkColorScheme
+import io.github.raghavsatyadev.appkit.energy.energyLightColorScheme
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowLabels
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingFlowState
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingMediaStage
@@ -73,81 +80,14 @@ internal data class SetupRowState(
   val status: OnboardingSetupStatus,
 )
 
-/**
- * Bridges CameraButton's Wear Material 3 palette into AppKit's Material 3 Expressive theme so
- * [io.github.raghavsatyadev.appkit.onboarding.CompactOnboardingScaffold] matches the watch's
- * shutter-red OLED dark and pale-violet light themes.
- * Finished rows use the blue container, because the red one reads as an error.
- */
+/** Bridges CameraButton's Borealis Gold palette into AppKit's Material 3 Expressive theme. */
 @Composable
 internal fun CameraOnboardingM3Theme(darkTheme: Boolean, content: @Composable () -> Unit) {
-  val wear = WearMaterialTheme.colorScheme
   val m3Colors =
-    if (darkTheme) {
-      darkColorScheme(
-        primary = wear.primary,
-        onPrimary = wear.onPrimary,
-        primaryContainer = wear.tertiaryContainer,
-        onPrimaryContainer = wear.onTertiaryContainer,
-        secondary = wear.secondary,
-        onSecondary = wear.onSecondary,
-        secondaryContainer = wear.secondaryContainer,
-        onSecondaryContainer = wear.onSecondaryContainer,
-        tertiary = wear.tertiary,
-        onTertiary = wear.onTertiary,
-        tertiaryContainer = wear.tertiaryContainer,
-        onTertiaryContainer = wear.onTertiaryContainer,
-        background = wear.background,
-        onBackground = wear.onBackground,
-        surface = wear.background,
-        onSurface = wear.onSurface,
-        surfaceVariant = wear.surfaceContainer,
-        onSurfaceVariant = wear.onSurfaceVariant,
-        surfaceContainerLow = wear.surfaceContainerLow,
-        surfaceContainer = wear.surfaceContainer,
-        surfaceContainerHigh = wear.surfaceContainerHigh,
-        surfaceContainerHighest = wear.surfaceContainerHigh,
-        outline = wear.outline,
-        outlineVariant = wear.outlineVariant,
-        error = wear.error,
-        onError = wear.onError,
-        errorContainer = wear.errorContainer,
-        onErrorContainer = wear.onErrorContainer,
-      )
-    } else {
-      lightColorScheme(
-        primary = wear.primary,
-        onPrimary = wear.onPrimary,
-        primaryContainer = wear.tertiaryContainer,
-        onPrimaryContainer = wear.onTertiaryContainer,
-        secondary = wear.secondary,
-        onSecondary = wear.onSecondary,
-        secondaryContainer = wear.secondaryContainer,
-        onSecondaryContainer = wear.onSecondaryContainer,
-        tertiary = wear.tertiary,
-        onTertiary = wear.onTertiary,
-        tertiaryContainer = wear.tertiaryContainer,
-        onTertiaryContainer = wear.onTertiaryContainer,
-        background = wear.background,
-        onBackground = wear.onBackground,
-        surface = wear.background,
-        onSurface = wear.onSurface,
-        surfaceVariant = wear.surfaceContainer,
-        onSurfaceVariant = wear.onSurfaceVariant,
-        surfaceContainerLow = wear.surfaceContainerLow,
-        surfaceContainer = wear.surfaceContainer,
-        surfaceContainerHigh = wear.surfaceContainerHigh,
-        surfaceContainerHighest = wear.surfaceContainerHigh,
-        outline = wear.outline,
-        outlineVariant = wear.outlineVariant,
-        error = wear.error,
-        onError = wear.onError,
-        errorContainer = wear.errorContainer,
-        onErrorContainer = wear.onErrorContainer,
-      )
-    }
-
-  ExpressiveAppTheme(mode = AppThemeMode.of(darkTheme), colorScheme = m3Colors, content = content)
+    if (darkTheme) energyDarkColorScheme(EnergyHue.Gold) else energyLightColorScheme(EnergyHue.Gold)
+  CompositionLocalProvider(LocalAppEnergyHue provides EnergyHue.Gold) {
+    ExpressiveAppTheme(mode = AppThemeMode.of(darkTheme), colorScheme = m3Colors, content = content)
+  }
 }
 
 /**
@@ -176,6 +116,7 @@ internal fun WearOnboardingScaffold(
     onBackCompleted = { state.back() },
   )
 
+  val auroraTime = remember { mutableFloatStateOf(0f) }
   val scaffold: @Composable () -> Unit = {
     ScreenScaffold(scrollState = listState, modifier = modifier) { contentPadding ->
       TransformingLazyColumn(
@@ -183,7 +124,15 @@ internal fun WearOnboardingScaffold(
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxSize().background(WearMaterialTheme.colorScheme.background),
+        modifier =
+          Modifier.fillMaxSize()
+            .background(WearMaterialTheme.colorScheme.background)
+            .aurora(
+              hue = { EnergyHue.Gold },
+              shape = AuroraShape.HORIZON,
+              time = auroraTime,
+              gain = { 0.34f },
+            ),
       ) {
         item(key = "progress") {
           OnboardingSegmentedProgress(
@@ -205,10 +154,9 @@ internal fun WearOnboardingScaffold(
               media = step.media!!,
               compact = true,
               modifier =
-                Modifier.fillMaxWidth()
-                  .height(88.dp)
-                  .transformedHeight(this, spec)
-                  .graphicsLayer { with(spec) { applyContainerTransformation(scrollProgress) } },
+                Modifier.fillMaxWidth().height(88.dp).transformedHeight(this, spec).graphicsLayer {
+                  with(spec) { applyContainerTransformation(scrollProgress) }
+                },
             )
           }
         }
@@ -450,7 +398,9 @@ internal fun Context.openAppSettings() {
   try {
     startActivity(intent)
   } catch (_: ActivityNotFoundException) {
-    runCatching { startActivity(Intent(AndroidSettings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    runCatching {
+      startActivity(Intent(AndroidSettings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
   }
 }
 

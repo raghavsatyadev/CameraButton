@@ -16,6 +16,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -23,35 +25,43 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.CircularProgressIndicator
-import androidx.wear.compose.material3.FilledIconButton
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
+import io.github.raghavsatyadev.appkit.energy.fill
 import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.presentation.Countdown
 import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
 import io.github.raghavsatyadev.camerabutton.presentation.theme.luminousReadyRing
 
+private val EnergyInk = Color(0xFF07130D)
+
 /**
- * The big round shutter. Its corners morph while pressed (expressive animated shapes), a ring
- * fills during the self-timer, and [pulse] gives it a small kick each time a photo is sent. A
- * press sinks it on a soft spring and lets it bounce back on release.
+ * Borealis Gold volumetric shutter orb. Glows with a hue-shifting Gold-to-Blossom gradient when
+ * connected (or quiet smoked glass when disconnected), morphs on press, shows a smooth ring during
+ * the self-timer, and kicks via [pulse] on each sent shot.
  */
 @Composable
 fun ShutterButton(
@@ -62,7 +72,6 @@ fun ShutterButton(
   modifier: Modifier = Modifier,
   flash: Animatable<Float, AnimationVector1D>? = null,
 ) {
-  // Aim for where the ring should be when the current second ends, so it moves smoothly.
   val target = countdown?.let { 1f - (it.left - 1f) / it.total } ?: 0f
   val progress by
     animateFloatAsState(
@@ -72,7 +81,6 @@ fun ShutterButton(
     )
 
   val interactionSource = remember { MutableInteractionSource() }
-  // Read only inside graphicsLayer, so the press spring never recomposes the button.
   val pressScale = rememberPressScale(interactionSource, pressedScale = 0.92f)
 
   Box(
@@ -80,7 +88,7 @@ fun ShutterButton(
       .aspectRatio(1f)
       .luminousReadyRing(
         connected = enabled,
-        seedColor = MaterialTheme.colorScheme.primary,
+        seedColor = if (enabled) EnergyHue.Gold.core else EnergyHue.Cobalt.core,
         visible = countdown == null,
       ),
     contentAlignment = Alignment.Center,
@@ -94,52 +102,52 @@ fun ShutterButton(
     }
     val cancelTimerLabel = stringResource(R.string.cancel_timer)
     val animate = animationsEnabled()
-    val defaultColors =
-      IconButtonDefaults.filledIconButtonColors(
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
-      )
-    val buttonColors =
-      if (enabled) defaultColors
-      else
-        IconButtonDefaults.filledIconButtonColors(
-          containerColor = defaultColors.disabledContainerColor,
-          contentColor = defaultColors.disabledContentColor,
-        )
-    FilledIconButton(
-      onClick = onClick,
-      interactionSource = interactionSource,
-      shapes = IconButtonDefaults.animatedShapes(),
-      colors = buttonColors,
-      modifier =
-        Modifier.fillMaxSize()
-          .padding(8.dp)
-          .semantics { if (countdown != null) onClick(label = cancelTimerLabel, action = null) }
-          .graphicsLayer {
-            val scale = combinedScale(pulse.value, pressScale.value)
-            scaleX = scale
-            scaleY = scale
-          },
-    ) {
-      AnimatedContent(
-        targetState = countdown?.left,
-        transitionSpec = {
-          if (animate) (scaleIn() + fadeIn()) togetherWith (scaleOut() + fadeOut())
-          else EnterTransition.None togetherWith ExitTransition.None
-        },
+    val orbModifier =
+      Modifier.fillMaxSize()
+        .padding(8.dp)
+        .semantics { if (countdown != null) onClick(label = cancelTimerLabel, action = null) }
+        .graphicsLayer {
+          val scale = combinedScale(pulse.value, pressScale.value)
+          scaleX = scale
+          scaleY = scale
+        }
+
+    if (enabled) {
+      Box(
+        modifier =
+          orbModifier
+            .clip(CircleShape)
+            .background(Brush.linearGradient(EnergyHue.Gold.fill()))
+            .clickable(
+              interactionSource = interactionSource,
+              indication = null,
+              role = Role.Button,
+              onClick = onClick,
+            ),
         contentAlignment = Alignment.Center,
-        label = "shutterContent",
-      ) { left ->
-        if (left != null) {
-          Text(
-            text = left.toString(),
-            style = MaterialTheme.typography.numeralLarge.copy(fontFeatureSettings = "tnum"),
-          )
-        } else {
-          Icon(
-            painter = painterResource(R.drawable.ic_shutter),
-            contentDescription = stringResource(R.string.take_photo),
-            modifier = Modifier.fillMaxWidth(0.45f).aspectRatio(1f),
+      ) {
+        ShutterGlyph(countdown = countdown, animate = animate, tint = EnergyInk)
+      }
+    } else {
+      GlassPanel(
+        shape = CircleShape,
+        hue = EnergyHue.Cobalt,
+        glow = { 0.20f },
+        modifier =
+          orbModifier
+            .clip(CircleShape)
+            .clickable(
+              interactionSource = interactionSource,
+              indication = null,
+              role = Role.Button,
+              onClick = onClick,
+            ),
+      ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+          ShutterGlyph(
+            countdown = countdown,
+            animate = animate,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
       }
@@ -150,10 +158,35 @@ fun ShutterButton(
   }
 }
 
-/**
- * A spring-driven scale for a control: it sinks to [pressedScale] while [interactionSource] is
- * pressed and bounces back to 1 on release.
- */
+@Composable
+private fun ShutterGlyph(countdown: Countdown?, animate: Boolean, tint: Color) {
+  AnimatedContent(
+    targetState = countdown?.left,
+    transitionSpec = {
+      if (animate) (scaleIn() + fadeIn()) togetherWith (scaleOut() + fadeOut())
+      else EnterTransition.None togetherWith ExitTransition.None
+    },
+    contentAlignment = Alignment.Center,
+    label = "shutterContent",
+  ) { left ->
+    if (left != null) {
+      Text(
+        text = left.toString(),
+        color = tint,
+        style = MaterialTheme.typography.numeralLarge.copy(fontFeatureSettings = "tnum"),
+      )
+    } else {
+      Icon(
+        painter = painterResource(R.drawable.ic_shutter),
+        contentDescription = stringResource(R.string.take_photo),
+        tint = tint,
+        modifier = Modifier.fillMaxWidth(0.45f).aspectRatio(1f),
+      )
+    }
+  }
+}
+
+/** A spring-driven scale for a control: sinks to [pressedScale] on press and bounces back. */
 @Composable
 internal fun rememberPressScale(
   interactionSource: MutableInteractionSource,
@@ -169,22 +202,19 @@ internal fun rememberPressScale(
   )
 }
 
-/**
- * Folds the shot [pulse] and the [press] spring into one scale without multiplying their dips (a tap
- * releases the press just as the pulse kicks in, which would stack to ~0.79x with two out-of-phase
- * bounces): the deepest dip and the largest overshoot win, summed so the result never jumps when
- * one of them crosses 1.
- */
 internal fun combinedScale(pulse: Float, press: Float): Float =
   minOf(pulse, press, 1f) + maxOf(pulse, press, 1f) - 1f
-
-// Render with: android studio render-compose-preview <this file> ShutterButtonIdlePreview
 
 @WearPreviewDevices
 @Composable
 private fun ShutterButtonIdlePreview() {
   CameraButtonTheme {
-    ShutterButton(enabled = true, countdown = null, pulse = remember { Animatable(1f) }, onClick = {})
+    ShutterButton(
+      enabled = true,
+      countdown = null,
+      pulse = remember { Animatable(1f) },
+      onClick = {},
+    )
   }
 }
 

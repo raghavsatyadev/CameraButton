@@ -14,13 +14,17 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,6 +47,9 @@ import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
+import io.github.raghavsatyadev.appkit.energy.AuroraShape
+import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.aurora
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
 import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
@@ -62,13 +69,33 @@ private data class StatusCopy(
 private fun RemoteState.statusCopy(): StatusCopy =
   when (this) {
     RemoteState.NeedsPermission ->
-      StatusCopy(R.drawable.ic_bluetooth, R.string.status_permission_title, R.string.status_permission_body, R.string.action_allow)
+      StatusCopy(
+        R.drawable.ic_bluetooth,
+        R.string.status_permission_title,
+        R.string.status_permission_body,
+        R.string.action_allow,
+      )
     RemoteState.BluetoothOff ->
-      StatusCopy(R.drawable.ic_bluetooth, R.string.status_off_title, R.string.status_off_body, R.string.action_turn_on)
+      StatusCopy(
+        R.drawable.ic_bluetooth,
+        R.string.status_off_title,
+        R.string.status_off_body,
+        R.string.action_turn_on,
+      )
     RemoteState.Busy ->
-      StatusCopy(R.drawable.ic_shutter, R.string.status_busy_title, R.string.status_busy_body, R.string.action_retry)
+      StatusCopy(
+        R.drawable.ic_shutter,
+        R.string.status_busy_title,
+        R.string.status_busy_body,
+        R.string.action_retry,
+      )
     else ->
-      StatusCopy(R.drawable.ic_shutter, R.string.status_unsupported_title, R.string.status_unsupported_body, R.string.action_retry)
+      StatusCopy(
+        R.drawable.ic_shutter,
+        R.string.status_unsupported_title,
+        R.string.status_unsupported_body,
+        R.string.action_retry,
+      )
   }
 
 /** Explains why the remote cannot work yet and offers the one action that fixes it. */
@@ -144,12 +171,17 @@ private fun Context.openBluetoothSettings() {
 
 private fun Context.openAppSettings() {
   val intent =
-    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+    Intent(
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        Uri.fromParts("package", packageName, null),
+      )
       .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
   try {
     startActivity(intent)
   } catch (_: ActivityNotFoundException) {
-    runCatching { startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    runCatching {
+      startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
   }
 }
 
@@ -159,11 +191,28 @@ internal fun StatusContent(state: RemoteState, onAction: () -> Unit) {
   val listState = rememberTransformingLazyColumnState()
   val spec = rememberTransformationSpec()
 
+  val statusHue =
+    if (state == RemoteState.Unsupported || state == RemoteState.Busy) EnergyHue.Coral
+    else EnergyHue.Cobalt
+  val auroraTime = remember { mutableFloatStateOf(0f) }
+
   ScreenScaffold(
     scrollState = listState,
     edgeButton = { EdgeButton(onClick = onAction) { Text(stringResource(copy.action)) } },
   ) { contentPadding ->
-    TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
+    TransformingLazyColumn(
+      state = listState,
+      contentPadding = contentPadding,
+      modifier =
+        Modifier.fillMaxSize()
+          .background(MaterialTheme.colorScheme.background)
+          .aurora(
+            hue = { statusHue },
+            shape = AuroraShape.HORIZON,
+            time = auroraTime,
+            gain = { 0.36f },
+          ),
+    ) {
       item {
         Box(
           contentAlignment = Alignment.Center,
