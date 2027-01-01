@@ -63,8 +63,8 @@ import io.github.raghavsatyadev.appkit.onboarding.OnboardingSegmentedProgress
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingSetupStatus
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingStep
 import io.github.raghavsatyadev.appkit.onboarding.OnboardingStepBody
-import io.github.raghavsatyadev.appkit.theme.AppThemeMode
-import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveAppTheme
+import io.github.raghavsatyadev.appkit.theme.ui.ExpressiveShapes
+import io.github.raghavsatyadev.appkit.theme.ui.expressiveTypography
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.bluetooth.Host
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
@@ -80,13 +80,21 @@ internal data class SetupRowState(
   val status: OnboardingSetupStatus,
 )
 
-/** Bridges CameraButton's Borealis Gold palette into AppKit's Material 3 Expressive theme. */
+/** Bridges CameraButton's Borealis Gold palette into M3 without nesting a second ThemeRevealHost. */
 @Composable
 internal fun CameraOnboardingM3Theme(darkTheme: Boolean, content: @Composable () -> Unit) {
   val m3Colors =
     if (darkTheme) energyDarkColorScheme(EnergyHue.Gold) else energyLightColorScheme(EnergyHue.Gold)
-  CompositionLocalProvider(LocalAppEnergyHue provides EnergyHue.Gold) {
-    ExpressiveAppTheme(mode = AppThemeMode.of(darkTheme), colorScheme = m3Colors, content = content)
+  androidx.compose.material3.MaterialTheme(
+    colorScheme = m3Colors,
+    shapes = ExpressiveShapes,
+    typography = expressiveTypography(darkTheme),
+  ) {
+    CompositionLocalProvider(
+      LocalAppEnergyHue provides EnergyHue.Gold,
+      androidx.compose.material3.LocalContentColor provides m3Colors.onBackground,
+      content = content,
+    )
   }
 }
 
