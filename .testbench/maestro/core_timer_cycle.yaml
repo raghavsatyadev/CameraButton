@@ -2,24 +2,24 @@ appId: ${APP_ID}
 ---
 - runFlow: common/enter_remote.yaml
 - assertVisible: 'Connect'
-- assertVisible: 'Solo'
-- tapOn: 'Self-timer'
+- assertVisible: 'Off'
+- tapOn: 'Timer off'
 - extendedWaitUntil:
     visible: '3s'
     timeout: 5000
-- tapOn: 'Self-timer'
+- tapOn: '3 seconds'
 - extendedWaitUntil:
     visible: '5s'
     timeout: 5000
-- tapOn: 'Self-timer'
+- tapOn: '5 seconds'
 - extendedWaitUntil:
     visible: '10s'
     timeout: 5000
-- tapOn: 'Self-timer'
+- tapOn: '10 seconds'
 - extendedWaitUntil:
-    visible: 'Solo'
+    visible: 'Off'
     timeout: 5000
-- tapOn: 'Self-timer'
+- tapOn: 'Timer off'
 - extendedWaitUntil:
     visible: '3s'
     timeout: 5000

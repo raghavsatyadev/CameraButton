@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.data.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -68,20 +69,15 @@ class HidRemote(
   /** True while the watch is discoverable for a new phone to pair. */
   val pairing: StateFlow<Boolean> = pairingWindow.active
 
-  private enum class RegState {
-    Idle,
-    Registering,
-    Registered,
-    Unregistering,
-  }
+  private enum class RegState { Idle, Registering, Registered }
 
   private var hid: BluetoothHidDevice? = null
   private var regState = RegState.Idle
   private var uiVisible = false
   private var shotActive = false
   private var bindTimeout: Job? = null
-  private var unregisterTimeout: Job? = null
   private var connectTimeout: Job? = null
+  private var refreshHostsJob: Job? = null
   private val switcher = SwitchController(scope)
   private var reconnectJob: Job? = null
   private var connectedAtMs = 0L
@@ -128,6 +124,10 @@ class HidRemote(
       !bt.isEnabled -> _state.value = RemoteState.BluetoothOff
       hid == null -> bindProxy(bt)
       regState == RegState.Idle -> register()
+      _state.value == RemoteState.Starting && bindTimeout?.isActive != true -> {
+        regState = RegState.Idle
+        register()
+      }
     }
     refreshHosts()
   }
@@ -137,6 +137,10 @@ class HidRemote(
 
   private fun isPairing() = pairingWindow.isActive()
 
+  private fun RemoteState.activeHostAddress(): String? =
+    (this as? RemoteState.Connected)?.host?.address
+      ?: (this as? RemoteState.Connecting)?.host?.address
+
   /** Connects to [address]. A [quiet] attempt fails without telling the user. */
   fun connect(address: String, quiet: Boolean = false) {
     val device = hid ?: return
@@ -144,26 +148,21 @@ class HidRemote(
     if (regState != RegState.Registered || !app.hasConnectPermission()) return
     quietConnect = quiet
     userDisconnect = false
-    val prevPending =
-      switcher.pendingAddresses().ifEmpty {
-        listOfNotNull((_state.value as? RemoteState.Connecting)?.host?.address)
-      }
+    val prevPending = switcher.pendingAddresses().ifEmpty { listOfNotNull(_state.value.activeHostAddress()) }
     reconnectJob?.cancel()
     connectTimeout?.cancel()
     val target = bt.getRemoteDevice(address)
     _state.value = RemoteState.Connecting(target.toHost())
-    val waiting =
-      switcher.switchFrom(device, bt, address, prevPending) {
-        val current = _state.value as? RemoteState.Connecting
-        if (current?.host?.address == target.address && hid === device && regState == RegState.Registered) {
-          startConnect(device, target, quiet)
-        }
+    switcher.switchFrom(device, bt, address, prevPending) {
+      val current = _state.value as? RemoteState.Connecting
+      if (current?.host?.address == target.address && hid === device && regState == RegState.Registered) {
+        startConnect(device, target, quiet)
       }
-    if (!waiting) startConnect(device, target, quiet)
+    }
   }
 
   private fun startConnect(device: BluetoothHidDevice, target: BluetoothDevice, quiet: Boolean) {
-    if (!device.connect(target)) {
+    if (!runCatching { device.connect(target) }.getOrDefault(false)) {
       _state.value = RemoteState.Ready
       if (!quiet) _messages.tryEmit(R.string.error_connect)
       releaseIfIdle()
@@ -175,7 +174,7 @@ class HidRemote(
         val current = _state.value as? RemoteState.Connecting
         if (current?.host?.address == target.address) {
           // Cancel the pending attempt so it doesn't block the next one.
-          runCatching { device.disconnect(target) }
+          scope.launch(Dispatchers.IO) { runCatching { device.disconnect(target) } }
           _state.value = RemoteState.Ready
           if (!quiet) _messages.tryEmit(R.string.error_connect)
           releaseIfIdle()
@@ -191,10 +190,11 @@ class HidRemote(
     connectTimeout?.cancel()
     val device = hid ?: return
     if (!app.hasConnectPermission()) return
-    val connecting = _state.value as? RemoteState.Connecting
-    if (connecting != null) _state.value = RemoteState.Ready
-    val toClose = pending.ifEmpty { listOfNotNull(connecting?.host?.address) }
-    disconnectAllDevices(device, adapter, toClose)
+    val active = _state.value.activeHostAddress()
+    if (_state.value is RemoteState.Connecting) _state.value = RemoteState.Ready
+    val toClose = pending.ifEmpty { listOfNotNull(active) }
+    val bt = adapter
+    scope.launch(Dispatchers.IO) { disconnectAllDevices(device, bt, toClose) }
   }
 
   /**
@@ -206,9 +206,10 @@ class HidRemote(
     val bt = adapter ?: return false
     if (!app.hasConnectPermission()) return false
     val target = bt.getRemoteDevice(address)
-    hid?.takeIf { target in it.connectedDevices }?.let {
+    val device = hid
+    if (device != null && _state.value.activeHostAddress() == address) {
       userDisconnect = true
-      it.disconnect(target)
+      scope.launch(Dispatchers.IO) { runCatching { device.disconnect(target) } }
     }
     val removed = removeDeviceBond(target, TAG)
     if (removed) scope.launch { settings.clearLastHost(address) }
@@ -223,13 +224,7 @@ class HidRemote(
     val device = hid ?: return false
     val bt = adapter ?: return false
     if (!app.hasConnectPermission()) return false
-    return sendShutterPress(
-      device,
-      bt.getRemoteDevice(connected.host.address),
-      key,
-      HidTimeouts.KEY_HOLD_MS,
-      TAG,
-    )
+    return sendShutterPress(device, bt.getRemoteDevice(connected.host.address), key, HidTimeouts.KEY_HOLD_MS, TAG)
   }
 
   private fun startBindTimeout(onTimeout: () -> Boolean) {
@@ -269,25 +264,29 @@ class HidRemote(
       timedOut
     }
     val sdp = createHidSdpSettings(app)
-    if (!device.registerApp(sdp, null, null, executor, hidCallback)) {
+    if (!runCatching { device.registerApp(sdp, null, null, executor, hidCallback) }.getOrDefault(false)) {
       // Also refused while the app is not in the foreground; MainActivity retries from onResume.
       Log.w(TAG, "registerApp refused; app in background or another app holds the HID slot")
       regState = RegState.Idle
       bindTimeout?.cancel()
+      bindTimeout = null
       _state.value = RemoteState.Busy
     }
   }
 
   private fun onRegistered(plugged: BluetoothDevice?) {
     bindTimeout?.cancel()
+    bindTimeout = null
     val device = hid ?: return
-    val already = device.connectedDevices.firstOrNull()
-    if (already != null) {
-      onConnected(already)
-      return
-    }
-    if (_state.value !is RemoteState.Connecting) _state.value = RemoteState.Ready
     scope.launch {
+      // Query connectedDevices off the main thread so a restarting Bluetooth daemon cannot block UI.
+      val already = device.firstConnectedDeviceIo { app.hasConnectPermission() }
+      if (hid !== device || regState != RegState.Registered || _state.value is RemoteState.Connected) return@launch
+      if (already != null) {
+        onConnected(already)
+        return@launch
+      }
+      if (_state.value !is RemoteState.Connecting) _state.value = RemoteState.Ready
       val bt = adapter ?: return@launch
       val fresh = newlyBonded
       newlyBonded = null
@@ -296,12 +295,9 @@ class HidRemote(
         return@launch
       }
       // While pairing, don't keep the radio busy calling an old phone that may not be around.
-      val last =
-        if (isPairing()) null
-        else
-          settings.current().lastHostAddress?.let { bt.getRemoteDevice(it) }?.takeIf {
-            it.bondState == BluetoothDevice.BOND_BONDED
-          }
+      val lastAddr = if (isPairing()) null else settings.current().lastHostAddress
+      val last = lastAddr?.let(bt::getRemoteDevice)?.takeIf { it.isBondedIo() }
+      if (hid !== device || regState != RegState.Registered) return@launch
       val target = plugged ?: last
       if (target != null && _state.value == RemoteState.Ready) {
         connect(target.address, quiet = target == last)
@@ -345,9 +341,12 @@ class HidRemote(
 
   private fun cancelPendingJobs() {
     bindTimeout?.cancel()
+    bindTimeout = null
     reconnectJob?.cancel()
+    reconnectJob = null
     switcher.cancel()
     connectTimeout?.cancel()
+    connectTimeout = null
     backgroundGrace.cancel()
   }
 
@@ -360,44 +359,44 @@ class HidRemote(
     }
     cancelPendingJobs()
     val device = hid
-    if (device != null && app.hasConnectPermission()) {
-      if (regState == RegState.Registering || regState == RegState.Registered) {
-        regState = RegState.Unregistering
-        device.unregisterApp()
-        unregisterTimeout?.cancel()
-        unregisterTimeout =
-          scope.launchTimeout(HidTimeouts.UNREGISTER_MS) {
-            if (regState == RegState.Unregistering) { regState = RegState.Idle; if (uiVisible) refresh() }
-          }
-      }
-      adapter?.closeProfileProxy(BluetoothProfile.HID_DEVICE, device)
-    }
     hid = null
+    val wasRegistered = regState == RegState.Registering || regState == RegState.Registered
+    regState = RegState.Idle
     _state.value = RemoteState.Starting
+    if (device != null && app.hasConnectPermission()) {
+      val bt = adapter
+      scope.launch { closeHidProxyIo(bt, device, unregisterFirst = wasRegistered) }
+    }
   }
 
   private fun dropProxy() {
     cancelPendingJobs()
-    unregisterTimeout?.cancel()
     pairingWindow.clear()
     val old = hid
     hid = null
     regState = RegState.Idle
-    if (old != null) runCatching { adapter?.closeProfileProxy(BluetoothProfile.HID_DEVICE, old) }
+    if (old != null) {
+      val bt = adapter
+      scope.launch { closeHidProxyIo(bt, old, unregisterFirst = false) }
+    }
   }
 
   private fun refreshHosts() {
     val bt = adapter
-    _hosts.value = if (bt != null && app.hasConnectPermission() && bt.isEnabled) bt.bondedHosts() else emptyList()
+    if (bt == null || !app.hasConnectPermission() || !bt.isEnabled) {
+      refreshHostsJob?.cancel()
+      _hosts.value = emptyList()
+      return
+    }
+    refreshHostsJob?.cancel()
+    refreshHostsJob = scope.launch { _hosts.value = bt.bondedHostsIo { app.hasConnectPermission() && bt.isEnabled } }
   }
 
   private val proxyListener =
     hidProxyListener(
       onConnected = { newHid ->
         if (hid != null) {
-          if (hid !== newHid) {
-            runCatching { adapter?.closeProfileProxy(BluetoothProfile.HID_DEVICE, newHid) }
-          }
+          if (hid !== newHid) scope.launch { closeHidProxyIo(adapter, newHid, unregisterFirst = false) }
           return@hidProxyListener
         }
         Log.i(TAG, "HID Device proxy connected")
@@ -406,10 +405,8 @@ class HidRemote(
       },
       onDisconnected = {
         Log.i(TAG, "HID Device proxy disconnected")
-        val wasActive =
-          _state.value is RemoteState.Connected || _state.value is RemoteState.Connecting
         dropProxy()
-        if (wasActive) _state.value = RemoteState.Starting
+        _state.value = RemoteState.Starting
         if (uiVisible) refresh()
       },
     )
@@ -418,21 +415,15 @@ class HidRemote(
     hidDeviceCallback(
       onAppStatus = { pluggedDevice, registered ->
         Log.i(TAG, "onAppStatusChanged registered=$registered plugged=${pluggedDevice?.address}")
+        if (hid == null) return@hidDeviceCallback
         if (registered) {
-          if (regState == RegState.Unregistering) return@hidDeviceCallback
           regState = RegState.Registered
           onRegistered(pluggedDevice)
         } else {
-          val wasUnregistering = regState == RegState.Unregistering
-          unregisterTimeout?.cancel()
           regState = RegState.Idle
-          if (wasUnregistering) {
-            if (uiVisible) refresh()
-          } else if (hid != null && uiVisible) {
+          if (uiVisible) {
             _state.value = RemoteState.Busy
-          } else if (
-            _state.value is RemoteState.Connected || _state.value is RemoteState.Connecting
-          ) {
+          } else if (_state.value is RemoteState.Connected || _state.value is RemoteState.Connecting) {
             _state.value = RemoteState.Starting
             releaseIfIdle()
           }
@@ -440,6 +431,7 @@ class HidRemote(
       },
       onConnectionState = { device, state ->
         Log.i(TAG, "onConnectionStateChanged ${device.address} state=$state")
+        if (hid == null) return@hidDeviceCallback
         when (state) {
           BluetoothProfile.STATE_CONNECTING -> {
             if (switcher.isWaitingFor(device.address)) return@hidDeviceCallback

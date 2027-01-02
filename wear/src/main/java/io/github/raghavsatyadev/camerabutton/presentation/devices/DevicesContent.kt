@@ -1,12 +1,13 @@
 package io.github.raghavsatyadev.camerabutton.presentation.devices
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -37,6 +38,7 @@ import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
 import io.github.raghavsatyadev.appkit.energy.AuroraShape
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.aurora
+import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.bluetooth.Host
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
@@ -59,12 +61,22 @@ internal fun DevicesContent(
   val activeHost = hosts.firstOrNull { it.address == active }
 
   val devicesHue = if (activeHost != null) EnergyHue.Emerald else EnergyHue.Cobalt
-  val auroraTime = remember { mutableFloatStateOf(0f) }
+  val auroraTime = rememberEnergyTime(activeHost != null, pairing)
 
   ScreenScaffold(
     scrollState = listState,
     edgeButton = {
-      EdgeButton(onClick = onPair, buttonSize = EdgeButtonSize.Medium) {
+      EdgeButton(
+        onClick = onPair,
+        buttonSize = EdgeButtonSize.Medium,
+        modifier =
+          Modifier.scrollable(
+            listState,
+            orientation = Orientation.Vertical,
+            reverseDirection = true,
+            overscrollEffect = rememberOverscrollEffect(),
+          ),
+      ) {
         Icon(painterResource(R.drawable.ic_add), contentDescription = null)
         Text(stringResource(R.string.pair_new_phone))
       }
@@ -188,6 +200,24 @@ private fun DevicesPairingPreview() {
       state = RemoteState.Ready,
       hosts = emptyList(),
       pairing = true,
+      listState = rememberTransformingLazyColumnState(),
+      onHost = {},
+      onUnpair = {},
+      onDisconnect = {},
+      onPair = {},
+    )
+  }
+}
+
+@WearPreviewDevices
+@Composable
+private fun DevicesLightPreview() {
+  val phone = Host("Mi 11X Pro", "00:11:22:33:44:55", isPhone = true)
+  CameraButtonTheme(dark = false) {
+    DevicesContent(
+      state = RemoteState.Connected(phone),
+      hosts = listOf(phone, Host("Galaxy S25 Ultra", "66:77:88:99:AA:BB", isPhone = true)),
+      pairing = false,
       listState = rememberTransformingLazyColumnState(),
       onHost = {},
       onUnpair = {},

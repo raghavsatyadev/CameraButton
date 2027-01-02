@@ -15,14 +15,21 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberOverscrollEffect
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,6 +40,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
@@ -49,9 +59,12 @@ import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import androidx.wear.compose.ui.tooling.preview.WearPreviewFontScales
 import io.github.raghavsatyadev.appkit.energy.AuroraShape
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
+import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.aurora
+import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.bluetooth.RemoteState
+import io.github.raghavsatyadev.camerabutton.presentation.remote.rememberPressScale
 import io.github.raghavsatyadev.camerabutton.presentation.theme.CameraButtonTheme
 import io.github.raghavsatyadev.camerabutton.presentation.theme.luminousReadyRing
 
@@ -98,9 +111,13 @@ private fun RemoteState.statusCopy(): StatusCopy =
       )
   }
 
-/** Explains why the remote cannot work yet and offers the one action that fixes it. */
+/** Explains why the remote cannot work yet, offers the primary fix, and keeps Settings open. */
 @Composable
-fun StatusScreen(state: RemoteState, onRetry: () -> Unit) {
+fun StatusScreen(
+  state: RemoteState,
+  onRetry: () -> Unit,
+  onSettings: (() -> Unit)? = null,
+) {
   val context = LocalContext.current
   // Android stops showing the permission dialog after two refusals; then send them to settings.
   var refusals by rememberSaveable { mutableIntStateOf(0) }
@@ -147,6 +164,7 @@ fun StatusScreen(state: RemoteState, onRetry: () -> Unit) {
         else -> onRetry()
       }
     },
+    onSettings = onSettings,
   )
 }
 
@@ -186,7 +204,11 @@ private fun Context.openAppSettings() {
 }
 
 @Composable
-internal fun StatusContent(state: RemoteState, onAction: () -> Unit) {
+internal fun StatusContent(
+  state: RemoteState,
+  onAction: () -> Unit,
+  onSettings: (() -> Unit)? = null,
+) {
   val copy = state.statusCopy()
   val listState = rememberTransformingLazyColumnState()
   val spec = rememberTransformationSpec()
@@ -194,15 +216,30 @@ internal fun StatusContent(state: RemoteState, onAction: () -> Unit) {
   val statusHue =
     if (state == RemoteState.Unsupported || state == RemoteState.Busy) EnergyHue.Coral
     else EnergyHue.Cobalt
-  val auroraTime = remember { mutableFloatStateOf(0f) }
+  val auroraTime = rememberEnergyTime(state)
 
   ScreenScaffold(
     scrollState = listState,
-    edgeButton = { EdgeButton(onClick = onAction) { Text(stringResource(copy.action)) } },
+    edgeButton = {
+      EdgeButton(
+        onClick = onAction,
+        modifier =
+          Modifier.scrollable(
+            listState,
+            orientation = Orientation.Vertical,
+            reverseDirection = true,
+            overscrollEffect = rememberOverscrollEffect(),
+          ),
+      ) {
+        Text(stringResource(copy.action))
+      }
+    },
   ) { contentPadding ->
     TransformingLazyColumn(
       state = listState,
       contentPadding = contentPadding,
+      verticalArrangement = Arrangement.spacedBy(2.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
       modifier =
         Modifier.fillMaxSize()
           .background(MaterialTheme.colorScheme.background)
@@ -214,24 +251,66 @@ internal fun StatusContent(state: RemoteState, onAction: () -> Unit) {
           ),
     ) {
       item {
-        Box(
-          contentAlignment = Alignment.Center,
+        Row(
           modifier =
-            Modifier.transformedHeight(this, spec)
-              .graphicsLayer { with(spec) { applyContainerTransformation(scrollProgress) } }
-              .size(56.dp)
-              .luminousReadyRing(
-                connected = false,
-                seedColor = MaterialTheme.colorScheme.primary,
-                strokeWidth = 2.dp,
-              ),
+            Modifier.transformedHeight(this, spec).graphicsLayer {
+              with(spec) { applyContainerTransformation(scrollProgress) }
+            },
+          horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+          verticalAlignment = Alignment.CenterVertically,
         ) {
-          Icon(
-            painter = painterResource(copy.icon),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(30.dp),
-          )
+          Box(
+            contentAlignment = Alignment.Center,
+            modifier =
+              Modifier.size(38.dp)
+                .luminousReadyRing(
+                  connected = false,
+                  seedColor = MaterialTheme.colorScheme.primary,
+                  strokeWidth = 2.dp,
+                ),
+          ) {
+            Icon(
+              painter = painterResource(copy.icon),
+              contentDescription = null,
+              tint = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.size(20.dp),
+            )
+          }
+          if (onSettings != null) {
+            val settingsInteraction = remember { MutableInteractionSource() }
+            val settingsScale = rememberPressScale(settingsInteraction, pressedScale = 0.88f)
+            val settingsLabel = stringResource(R.string.settings)
+            Box(
+              contentAlignment = Alignment.Center,
+              modifier =
+                Modifier.size(48.dp)
+                  .clickable(
+                    interactionSource = settingsInteraction,
+                    indication = null,
+                    role = Role.Button,
+                    onClick = onSettings,
+                  )
+                  .semantics { contentDescription = settingsLabel },
+            ) {
+              GlassPanel(
+                shape = CircleShape,
+                modifier =
+                  Modifier.size(36.dp).graphicsLayer {
+                    scaleX = settingsScale.value
+                    scaleY = settingsScale.value
+                  },
+              ) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                  Icon(
+                    painter = painterResource(R.drawable.ic_settings),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                  )
+                }
+              }
+            }
+          }
         }
       }
       item {
@@ -241,7 +320,6 @@ internal fun StatusContent(state: RemoteState, onAction: () -> Unit) {
           textAlign = TextAlign.Center,
           modifier =
             Modifier.fillMaxWidth()
-              .padding(top = 6.dp)
               .transformedHeight(this, spec)
               .graphicsLayer { with(spec) { applyContainerTransformation(scrollProgress) } },
         )
@@ -254,7 +332,7 @@ internal fun StatusContent(state: RemoteState, onAction: () -> Unit) {
           textAlign = TextAlign.Center,
           modifier =
             Modifier.fillMaxWidth()
-              .padding(horizontal = 8.dp, vertical = 4.dp)
+              .padding(horizontal = 8.dp)
               .transformedHeight(this, spec)
               .graphicsLayer { with(spec) { applyContainerTransformation(scrollProgress) } },
         )
@@ -267,23 +345,37 @@ internal fun StatusContent(state: RemoteState, onAction: () -> Unit) {
 @WearPreviewFontScales
 @Composable
 private fun PermissionPreview() {
-  CameraButtonTheme { StatusContent(state = RemoteState.NeedsPermission, onAction = {}) }
+  CameraButtonTheme {
+    StatusContent(state = RemoteState.NeedsPermission, onAction = {}, onSettings = {})
+  }
+}
+
+@WearPreviewDevices
+@Composable
+private fun PermissionLightPreview() {
+  CameraButtonTheme(dark = false) {
+    StatusContent(state = RemoteState.NeedsPermission, onAction = {}, onSettings = {})
+  }
 }
 
 @WearPreviewDevices
 @Composable
 private fun BluetoothOffPreview() {
-  CameraButtonTheme { StatusContent(state = RemoteState.BluetoothOff, onAction = {}) }
+  CameraButtonTheme {
+    StatusContent(state = RemoteState.BluetoothOff, onAction = {}, onSettings = {})
+  }
 }
 
 @WearPreviewDevices
 @Composable
 private fun BusyPreview() {
-  CameraButtonTheme { StatusContent(state = RemoteState.Busy, onAction = {}) }
+  CameraButtonTheme { StatusContent(state = RemoteState.Busy, onAction = {}, onSettings = {}) }
 }
 
 @WearPreviewDevices
 @Composable
 private fun UnsupportedPreview() {
-  CameraButtonTheme { StatusContent(state = RemoteState.Unsupported, onAction = {}) }
+  CameraButtonTheme {
+    StatusContent(state = RemoteState.Unsupported, onAction = {}, onSettings = {})
+  }
 }

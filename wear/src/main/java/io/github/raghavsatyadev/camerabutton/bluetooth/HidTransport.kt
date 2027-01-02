@@ -12,12 +12,14 @@ import android.util.Log
 import io.github.raghavsatyadev.camerabutton.R
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 internal class PairingWindow(
@@ -115,19 +117,25 @@ internal class DisconnectWaiter(addresses: Collection<String>) {
 }
 
 @SuppressLint("MissingPermission")
-internal fun disconnectOtherDevices(
+internal suspend fun disconnectOtherDevices(
   hid: BluetoothHidDevice,
   bt: BluetoothAdapter,
   targetAddress: String,
   pendingAddresses: Collection<String>,
 ): DisconnectWaiter? {
+  val connected =
+    withContext(Dispatchers.IO) { runCatching { hid.connectedDevices }.getOrDefault(emptyList()) }
   val others =
-    (hid.connectedDevices + pendingAddresses.map(bt::getRemoteDevice))
+    (connected + pendingAddresses.map(bt::getRemoteDevice))
       .distinctBy { it.address }
       .filter { it.address != targetAddress }
   if (others.isEmpty()) return null
   val waiter = DisconnectWaiter(others.map { it.address })
-  others.forEach { if (!hid.disconnect(it)) waiter.onDisconnected(it.address) }
+  others.forEach { device ->
+    val started =
+      withContext(Dispatchers.IO) { runCatching { hid.disconnect(device) }.getOrDefault(false) }
+    if (!started) waiter.onDisconnected(device.address)
+  }
   return waiter.takeIf { it.isPending() }
 }
 
@@ -167,8 +175,8 @@ internal class SwitchController(private val scope: CoroutineScope) {
   }
 
   /**
-   * Disconnects any connected or pending devices other than [targetAddress]. Returns true if the
-   * caller should wait for [onReady] before connecting, or false if no other device is active.
+   * Disconnects any connected or pending devices other than [targetAddress] off the main thread,
+   * then invokes [onReady] on [scope].
    */
   @SuppressLint("MissingPermission")
   fun switchFrom(
@@ -177,17 +185,18 @@ internal class SwitchController(private val scope: CoroutineScope) {
     targetAddress: String,
     pendingAddresses: Collection<String>,
     onReady: () -> Unit,
-  ): Boolean {
+  ) {
     cancel()
-    val next = disconnectOtherDevices(hid, bt, targetAddress, pendingAddresses) ?: return false
-    waiter = next
     job =
       scope.launch {
-        next.await(HidTimeouts.SWITCH_DISCONNECT_MS)
-        if (waiter === next) waiter = null
+        val next = disconnectOtherDevices(hid, bt, targetAddress, pendingAddresses)
+        if (next != null) {
+          waiter = next
+          next.await(HidTimeouts.SWITCH_DISCONNECT_MS)
+          if (waiter === next) waiter = null
+        }
         onReady()
       }
-    return true
   }
 }
 
@@ -260,8 +269,12 @@ internal fun disconnectAllDevices(
   bt: BluetoothAdapter?,
   pendingAddresses: Collection<String>,
 ) {
-  bt?.let { adapter -> pendingAddresses.forEach { runCatching { device.disconnect(adapter.getRemoteDevice(it)) } } }
-  device.connectedDevices.forEach { device.disconnect(it) }
+  bt?.let { adapter ->
+    pendingAddresses.forEach { runCatching { device.disconnect(adapter.getRemoteDevice(it)) } }
+  }
+  runCatching { device.connectedDevices }
+    .getOrDefault(emptyList())
+    .forEach { runCatching { device.disconnect(it) } }
 }
 
 @SuppressLint("MissingPermission")

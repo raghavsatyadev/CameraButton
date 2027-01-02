@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -15,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -22,8 +22,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnItemScope
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
-import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ListHeaderDefaults
 import androidx.wear.compose.material3.MaterialTheme
@@ -42,8 +42,12 @@ import io.github.raghavsatyadev.appkit.diagnostics.ReportKind
 import io.github.raghavsatyadev.appkit.energy.AuroraShape
 import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.aurora
+import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
 import io.github.raghavsatyadev.appkit.theme.AppThemeMode
 import io.github.raghavsatyadev.appkit.theme.rememberThemeRevealTrigger
+import io.github.raghavsatyadev.appkit.updater.AppUpdateState
+import io.github.raghavsatyadev.camerabutton.BuildConfig
+import io.github.raghavsatyadev.camerabutton.CameraButtonApp
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.bluetooth.ShutterKey
 import io.github.raghavsatyadev.camerabutton.data.Settings
@@ -61,6 +65,17 @@ fun SettingsScreen(
   val settings by viewModel.settings.collectAsStateWithLifecycle()
   val diagnostics by DiagnosticsManager.state.collectAsStateWithLifecycle()
   var reportError by remember { mutableStateOf<Int?>(null) }
+  val app = LocalContext.current.applicationContext as? CameraButtonApp
+  val updates = if (BuildConfig.SELF_UPDATE_ENABLED) app?.updates else null
+  val updateState =
+    if (updates != null && updates.isEnabled) {
+      val current by updates.state.collectAsStateWithLifecycle()
+      current
+    } else {
+      AppUpdateState.Idle
+    }
+  val showUpdates = BuildConfig.SELF_UPDATE_ENABLED && updates?.isEnabled == true
+
   SettingsContent(
     settings = settings,
     onDevices = onDevices,
@@ -73,6 +88,10 @@ fun SettingsScreen(
     hasPendingCrash = diagnostics.pendingCrash != null,
     onDiagnostics = DiagnosticsManager::setOptIn,
     onReportBug = { if (!openIssue()) reportError = R.string.diagnostics_report_failed },
+    showUpdates = showUpdates,
+    currentVersion = updates?.currentVersion ?: BuildConfig.VERSION_NAME,
+    updateState = updateState,
+    onCheckUpdates = { updates?.check(manual = true) },
   )
   ErrorConfirmationDialog(errorRes = reportError, onDismiss = { reportError = null })
 }
@@ -110,6 +129,10 @@ internal fun SettingsContent(
   hasPendingCrash: Boolean = false,
   onDiagnostics: (Boolean) -> Unit = {},
   onReportBug: () -> Unit = {},
+  showUpdates: Boolean = false,
+  currentVersion: String = BuildConfig.VERSION_NAME,
+  updateState: AppUpdateState = AppUpdateState.Idle,
+  onCheckUpdates: () -> Unit = {},
 ) {
   val listState = rememberTransformingLazyColumnState()
   val spec = rememberTransformationSpec()
@@ -120,7 +143,7 @@ internal fun SettingsContent(
       remember(bg) {
         Brush.verticalGradient(0f to bg, 0.55f to bg.copy(alpha = 0.92f), 1f to Color.Transparent)
       }
-    val auroraTime = remember { mutableFloatStateOf(0f) }
+    val auroraTime = rememberEnergyTime(settings.themeMode)
     Box(
       modifier =
         Modifier.fillMaxSize()
@@ -160,7 +183,7 @@ internal fun SettingsContent(
         }
         item { Header(stringResource(R.string.settings_connections), spec) }
         item {
-          Button(
+          FilledTonalButton(
             onClick = onDevices,
             modifier =
               Modifier.minimumVerticalContentPadding(
@@ -210,10 +233,7 @@ internal fun SettingsContent(
                 text =
                   if (seconds == 0) stringResource(R.string.timer_off)
                   else stringResource(R.string.timer_seconds, seconds),
-                style =
-                  androidx.wear.compose.material3.MaterialTheme.typography.labelLarge.copy(
-                    fontFeatureSettings = "tnum"
-                  ),
+                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
               )
             },
           )
@@ -242,7 +262,7 @@ internal fun SettingsContent(
         }
         item { Header(stringResource(R.string.settings_guide), spec) }
         item {
-          Button(
+          FilledTonalButton(
             onClick = onSetupGuide,
             modifier =
               Modifier.minimumVerticalContentPadding(
@@ -278,7 +298,7 @@ internal fun SettingsContent(
           )
         }
         item {
-          Button(
+          FilledTonalButton(
             onClick = onReportBug,
             modifier =
               Modifier.minimumVerticalContentPadding(
@@ -295,6 +315,39 @@ internal fun SettingsContent(
               },
             label = { Text(stringResource(R.string.diagnostics_report_bug)) },
           )
+        }
+        if (showUpdates) {
+          item { Header(stringResource(R.string.settings_updates), spec) }
+          item {
+            val checking = updateState is AppUpdateState.Checking
+            val subtitle =
+              when (updateState) {
+                AppUpdateState.Checking -> stringResource(R.string.settings_update_checking)
+                is AppUpdateState.UpToDate ->
+                  stringResource(R.string.settings_update_up_to_date, updateState.version)
+                is AppUpdateState.Available ->
+                  stringResource(R.string.update_title, updateState.version)
+                is AppUpdateState.Downloading -> stringResource(R.string.update_downloading)
+                is AppUpdateState.NeedsPermission ->
+                  stringResource(R.string.update_title, updateState.version)
+                is AppUpdateState.Failed -> stringResource(R.string.settings_update_failed)
+                AppUpdateState.Idle ->
+                  stringResource(R.string.settings_update_version, currentVersion)
+              }
+            FilledTonalButton(
+              onClick = onCheckUpdates,
+              enabled = !checking,
+              modifier =
+                Modifier.minimumVerticalContentPadding(
+                    ButtonDefaults.minimumVerticalListContentPadding
+                  )
+                  .fillMaxWidth()
+                  .transformedHeight(this, spec),
+              transformation = SurfaceTransformation(spec),
+              secondaryLabel = { Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+              label = { Text(stringResource(R.string.settings_check_updates)) },
+            )
+          }
         }
       }
       // Masks headers and rows while they pass behind TimeText during scrolling.
@@ -319,6 +372,8 @@ private fun SettingsPreview() {
       onShutterKey = {},
       onTimer = {},
       onKeepScreenOn = {},
+      showUpdates = true,
+      currentVersion = "2.0.13",
     )
   }
 }
@@ -334,6 +389,8 @@ private fun SettingsLightPreview() {
       onKeepScreenOn = {},
       diagnosticsEnabled = true,
       hasPendingCrash = true,
+      showUpdates = true,
+      currentVersion = "2.0.13",
     )
   }
 }

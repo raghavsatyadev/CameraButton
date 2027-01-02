@@ -20,6 +20,7 @@ import io.github.raghavsatyadev.camerabutton.R
 
 private const val TabularNumerals = "tnum"
 private const val OledOpticalGrade = -25
+private const val LightOpticalGrade = 0
 private const val WatchExpressiveRond = 80f
 private const val WatchBodyRond = 30f
 
@@ -27,6 +28,7 @@ private const val WatchBodyRond = 30f
 private fun wearGoogleSansFlex(
   opsz: Float,
   rond: Float,
+  grade: Int,
   wdth: Float = 100f,
 ): FontFamily {
   val weights =
@@ -45,7 +47,7 @@ private fun wearGoogleSansFlex(
           FontVariation.Settings(
             FontVariation.weight(weight.weight),
             FontVariation.width(wdth),
-            FontVariation.grade(OledOpticalGrade),
+            FontVariation.grade(grade),
             FontVariation.Setting("opsz", opsz),
             FontVariation.Setting("ROND", rond),
           ),
@@ -54,125 +56,125 @@ private fun wearGoogleSansFlex(
   )
 }
 
-private val WearHeroFamily = wearGoogleSansFlex(opsz = 72f, rond = WatchExpressiveRond, wdth = 96f)
-private val WearNumeralFamily =
-  wearGoogleSansFlex(opsz = 56f, rond = WatchExpressiveRond, wdth = 96f)
-private val WearTitleLabelFamily =
-  wearGoogleSansFlex(opsz = 24f, rond = WatchExpressiveRond, wdth = 100f)
-private val WearBodyFamily = wearGoogleSansFlex(opsz = 16f, rond = WatchBodyRond, wdth = 100f)
-
-private val BaseWearTypography = Typography(defaultFontFamily = WearBodyFamily)
-
-internal val CameraButtonTypography =
-  BaseWearTypography.copy(
-    arcLarge = BaseWearTypography.arcLarge.copy(fontFamily = WearTitleLabelFamily),
-    arcMedium = BaseWearTypography.arcMedium.copy(fontFamily = WearTitleLabelFamily),
-    arcSmall = BaseWearTypography.arcSmall.copy(fontFamily = WearTitleLabelFamily),
+private fun buildCameraButtonTypography(grade: Int): Typography {
+  val heroFamily = wearGoogleSansFlex(opsz = 72f, rond = WatchExpressiveRond, grade = grade, wdth = 96f)
+  val numeralFamily = wearGoogleSansFlex(opsz = 56f, rond = WatchExpressiveRond, grade = grade, wdth = 96f)
+  val titleLabelFamily = wearGoogleSansFlex(opsz = 24f, rond = WatchExpressiveRond, grade = grade, wdth = 100f)
+  val bodyFamily = wearGoogleSansFlex(opsz = 16f, rond = WatchBodyRond, grade = grade, wdth = 100f)
+  val base = Typography(defaultFontFamily = bodyFamily)
+  return base.copy(
+    arcLarge = base.arcLarge.copy(fontFamily = titleLabelFamily),
+    arcMedium = base.arcMedium.copy(fontFamily = titleLabelFamily),
+    arcSmall = base.arcSmall.copy(fontFamily = titleLabelFamily),
     displayLarge =
-      BaseWearTypography.displayLarge.copy(
-        fontFamily = WearHeroFamily,
+      base.displayLarge.copy(
+        fontFamily = heroFamily,
         fontWeight = FontWeight.Bold,
         fontFeatureSettings = TabularNumerals,
       ),
     displayMedium =
-      BaseWearTypography.displayMedium.copy(
-        fontFamily = WearHeroFamily,
+      base.displayMedium.copy(
+        fontFamily = heroFamily,
         fontWeight = FontWeight.Bold,
         fontFeatureSettings = TabularNumerals,
       ),
     displaySmall =
-      BaseWearTypography.displaySmall.copy(
-        fontFamily = WearHeroFamily,
+      base.displaySmall.copy(
+        fontFamily = heroFamily,
         fontWeight = FontWeight.SemiBold,
         fontFeatureSettings = TabularNumerals,
       ),
     numeralExtraLarge =
-      BaseWearTypography.numeralExtraLarge.copy(
-        fontFamily = WearHeroFamily,
+      base.numeralExtraLarge.copy(
+        fontFamily = heroFamily,
         fontWeight = FontWeight.Bold,
         fontFeatureSettings = TabularNumerals,
       ),
     numeralLarge =
-      BaseWearTypography.numeralLarge.copy(
-        fontFamily = WearHeroFamily,
+      base.numeralLarge.copy(
+        fontFamily = heroFamily,
         fontWeight = FontWeight.Bold,
         fontFeatureSettings = TabularNumerals,
       ),
     numeralMedium =
-      BaseWearTypography.numeralMedium.copy(
-        fontFamily = WearNumeralFamily,
+      base.numeralMedium.copy(
+        fontFamily = numeralFamily,
         fontWeight = FontWeight.SemiBold,
         fontFeatureSettings = TabularNumerals,
       ),
     numeralSmall =
-      BaseWearTypography.numeralSmall.copy(
-        fontFamily = WearNumeralFamily,
+      base.numeralSmall.copy(
+        fontFamily = numeralFamily,
         fontWeight = FontWeight.SemiBold,
         fontFeatureSettings = TabularNumerals,
       ),
     numeralExtraSmall =
-      BaseWearTypography.numeralExtraSmall.copy(
-        fontFamily = WearNumeralFamily,
+      base.numeralExtraSmall.copy(
+        fontFamily = numeralFamily,
         fontWeight = FontWeight.Medium,
         fontFeatureSettings = TabularNumerals,
       ),
     titleLarge =
-      BaseWearTypography.titleLarge.copy(
-        fontFamily = WearTitleLabelFamily,
+      base.titleLarge.copy(
+        fontFamily = titleLabelFamily,
         fontWeight = FontWeight.SemiBold,
         fontFeatureSettings = TabularNumerals,
       ),
     titleMedium =
-      BaseWearTypography.titleMedium.copy(
-        fontFamily = WearTitleLabelFamily,
+      base.titleMedium.copy(
+        fontFamily = titleLabelFamily,
         fontWeight = FontWeight.SemiBold,
         fontFeatureSettings = TabularNumerals,
       ),
     titleSmall =
-      BaseWearTypography.titleSmall.copy(
-        fontFamily = WearTitleLabelFamily,
+      base.titleSmall.copy(
+        fontFamily = titleLabelFamily,
         fontWeight = FontWeight.Medium,
         fontFeatureSettings = TabularNumerals,
       ),
     labelLarge =
-      BaseWearTypography.labelLarge.copy(
-        fontFamily = WearTitleLabelFamily,
+      base.labelLarge.copy(
+        fontFamily = titleLabelFamily,
         fontWeight = FontWeight.Medium,
         fontFeatureSettings = TabularNumerals,
       ),
     labelMedium =
-      BaseWearTypography.labelMedium.copy(
-        fontFamily = WearTitleLabelFamily,
+      base.labelMedium.copy(
+        fontFamily = titleLabelFamily,
         fontWeight = FontWeight.Medium,
         fontFeatureSettings = TabularNumerals,
       ),
     labelSmall =
-      BaseWearTypography.labelSmall.copy(
-        fontFamily = WearTitleLabelFamily,
+      base.labelSmall.copy(
+        fontFamily = titleLabelFamily,
         fontWeight = FontWeight.Medium,
         fontFeatureSettings = TabularNumerals,
       ),
     bodyLarge =
-      BaseWearTypography.bodyLarge.copy(
-        fontFamily = WearBodyFamily,
+      base.bodyLarge.copy(
+        fontFamily = bodyFamily,
         fontFeatureSettings = TabularNumerals,
       ),
     bodyMedium =
-      BaseWearTypography.bodyMedium.copy(
-        fontFamily = WearBodyFamily,
+      base.bodyMedium.copy(
+        fontFamily = bodyFamily,
         fontFeatureSettings = TabularNumerals,
       ),
     bodySmall =
-      BaseWearTypography.bodySmall.copy(
-        fontFamily = WearBodyFamily,
+      base.bodySmall.copy(
+        fontFamily = bodyFamily,
         fontFeatureSettings = TabularNumerals,
       ),
     bodyExtraSmall =
-      BaseWearTypography.bodyExtraSmall.copy(
-        fontFamily = WearBodyFamily,
+      base.bodyExtraSmall.copy(
+        fontFamily = bodyFamily,
         fontFeatureSettings = TabularNumerals,
       ),
   )
+}
+
+internal val DarkCameraButtonTypography = buildCameraButtonTypography(OledOpticalGrade)
+internal val LightCameraButtonTypography = buildCameraButtonTypography(LightOpticalGrade)
 
 /** Borealis Gold shutter + Cobalt pairing on pure OLED black (`#000000`) and smoked glass. */
 private val BrandColors =
@@ -246,7 +248,7 @@ fun CameraButtonTheme(dark: Boolean = true, content: @Composable () -> Unit) {
     androidx.compose.material3.MaterialTheme(colorScheme = energyScheme) {
       MaterialTheme(
         colorScheme = colors,
-        typography = CameraButtonTypography,
+        typography = if (dark) DarkCameraButtonTypography else LightCameraButtonTypography,
         motionScheme = MotionScheme.expressive(),
         content = content,
       )

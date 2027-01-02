@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -49,6 +48,7 @@ import io.github.raghavsatyadev.appkit.energy.EnergyHue
 import io.github.raghavsatyadev.appkit.energy.EnergyOpenRing
 import io.github.raghavsatyadev.appkit.energy.GlassPanel
 import io.github.raghavsatyadev.appkit.energy.aurora
+import io.github.raghavsatyadev.appkit.energy.rememberEnergyTime
 import io.github.raghavsatyadev.appkit.motion.animationsEnabled
 import io.github.raghavsatyadev.camerabutton.R
 import io.github.raghavsatyadev.camerabutton.bluetooth.Host
@@ -115,7 +115,7 @@ internal fun RemoteContent(
 ) {
   val connected = state is RemoteState.Connected || countdown != null
   val haloHue = if (connected) EnergyHue.Gold else EnergyHue.Cobalt
-  val auroraTime = remember { mutableFloatStateOf(0f) }
+  val auroraTime = rememberEnergyTime(connected)
 
   ScreenScaffold { contentPadding ->
     BoxWithConstraints(
@@ -266,6 +266,24 @@ private fun RemoteReadyPreview() {
       state = RemoteState.Ready,
       countdown = null,
       timerSeconds = 0,
+      pulse = remember { Animatable(1f) },
+      flash = remember { Animatable(0f) },
+      onShoot = {},
+      onTimer = {},
+      onDevices = {},
+      onSettings = {},
+    )
+  }
+}
+
+@WearPreviewDevices
+@Composable
+private fun RemoteLightPreview() {
+  CameraButtonTheme(dark = false) {
+    RemoteContent(
+      state = RemoteState.Connected(previewHost),
+      countdown = null,
+      timerSeconds = 3,
       pulse = remember { Animatable(1f) },
       flash = remember { Animatable(0f) },
       onShoot = {},

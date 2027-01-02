@@ -47,7 +47,7 @@
 
 - id: camerabutton_core_timer_cycle
   project_id: camerabutton
-  name: "Self-timer pill cycles Solo, 3s, 5s, 10s and persists across relaunch"
+  name: "Self-timer pill cycles Off, 3s, 5s, 10s and persists across relaunch"
   journey: core
   driver: maestro
   tier: nightly
@@ -58,6 +58,6 @@
   maestro_flow: ".testbench/maestro/core_timer_cycle.yaml"
   timeout_sec: 300
   visual_expectations:
-    - "Timer pill label changes Solo, 3s, 5s, 10s, Solo and stays inside the round screen"
+    - "Timer pill label changes Off, 3s, 5s, 10s, Off and stays inside the round screen"
     - "3s is still shown after the app restarts"
   forbidden_visuals: *forbidden

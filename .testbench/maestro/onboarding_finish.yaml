@@ -47,7 +47,7 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: 'Take photo'
     timeout: 20000
-- assertVisible: 'Solo'
+- assertVisible: 'Off'
 - launchApp:
     stopApp: true
     permissions:

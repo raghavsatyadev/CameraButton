@@ -41,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.CircularProgressIndicator
 import androidx.wear.compose.material3.Icon
@@ -101,11 +102,15 @@ fun ShutterButton(
       )
     }
     val cancelTimerLabel = stringResource(R.string.cancel_timer)
+    val notConnectedLabel = stringResource(R.string.status_not_connected)
     val animate = animationsEnabled()
     val orbModifier =
       Modifier.fillMaxSize()
         .padding(8.dp)
-        .semantics { if (countdown != null) onClick(label = cancelTimerLabel, action = null) }
+        .semantics {
+          if (countdown != null) onClick(label = cancelTimerLabel, action = null)
+          if (!enabled && countdown == null) stateDescription = notConnectedLabel
+        }
         .graphicsLayer {
           val scale = combinedScale(pulse.value, pressScale.value)
           scaleX = scale
@@ -225,6 +230,19 @@ private fun ShutterButtonCountdownPreview() {
     ShutterButton(
       enabled = true,
       countdown = Countdown(left = 2, total = 3),
+      pulse = remember { Animatable(1f) },
+      onClick = {},
+    )
+  }
+}
+
+@WearPreviewDevices
+@Composable
+private fun ShutterButtonDisconnectedLightPreview() {
+  CameraButtonTheme(dark = false) {
+    ShutterButton(
+      enabled = false,
+      countdown = null,
       pulse = remember { Animatable(1f) },
       onClick = {},
     )

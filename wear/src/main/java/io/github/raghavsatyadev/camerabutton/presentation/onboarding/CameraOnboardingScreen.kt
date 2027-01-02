@@ -41,6 +41,7 @@ fun CameraOnboardingScreen(
   viewModel: RemoteViewModel,
   onFinished: () -> Unit,
   onSkip: (() -> Unit)? = null,
+  onCanGoBackChanged: (Boolean) -> Unit = {},
 ) {
   val context = LocalContext.current
   val state by viewModel.state.collectAsStateWithLifecycle()
@@ -128,6 +129,7 @@ fun CameraOnboardingScreen(
           skip()
         }
       },
+    onCanGoBackChanged = onCanGoBackChanged,
   )
 }
 
@@ -141,6 +143,7 @@ internal fun CameraOnboardingContent(
   onPairOrConnect: () -> Unit,
   onComplete: () -> Unit,
   onSkip: (() -> Unit)? = null,
+  onCanGoBackChanged: (Boolean) -> Unit = {},
 ) {
   val steps =
     listOf(
@@ -151,7 +154,11 @@ internal fun CameraOnboardingContent(
   val flowState = rememberOnboardingFlowState(onComplete = { onComplete() }) { steps }
 
   CameraOnboardingM3Theme(darkTheme = settings.themeMode.isDark) {
-    WearOnboardingScaffold(state = flowState, onSkip = onSkip)
+    WearOnboardingScaffold(
+      state = flowState,
+      onSkip = onSkip,
+      onCanGoBackChanged = onCanGoBackChanged,
+    )
   }
 }
 

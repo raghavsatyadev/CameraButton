@@ -64,20 +64,21 @@ def check_source() -> None:
 
 
 def check_merged() -> None:
-    def load(variant: str) -> ET.Element | None:
+    def load(variant: str) -> list[tuple[str, ET.Element]]:
         base = WEAR / "build" / "intermediates" / "merged_manifests" / variant
-        found = sorted(base.glob("*/AndroidManifest.xml"))
+        found = sorted(base.rglob("AndroidManifest.xml"))
         check(bool(found), f"{variant}: merged manifest not found under {base}")
-        return ET.parse(found[0]).getroot() if found else None
+        return [(str(path.relative_to(base)), ET.parse(path).getroot()) for path in found]
 
-    prod, git = load("ProdRelease"), load("GitRelease")
-    if prod is not None:
-        check_app(prod, "ProdRelease")
+    for rel, prod in load("ProdRelease"):
+        label = f"ProdRelease ({rel})"
+        check_app(prod, label)
         banned = permissions(prod) & {INSTALL, DELETE, INTERNET}
-        check(not banned, f"ProdRelease: forbidden permissions {sorted(banned)}")
-    if git is not None:
-        check_app(git, "GitRelease")
-        check({INSTALL, INTERNET} <= permissions(git), "GitRelease: updater permissions missing")
+        check(not banned, f"{label}: forbidden permissions {sorted(banned)}")
+    for rel, git in load("GitRelease"):
+        label = f"GitRelease ({rel})"
+        check_app(git, label)
+        check({INSTALL, INTERNET} <= permissions(git), f"{label}: updater permissions missing")
 
 
 mode = sys.argv[1] if len(sys.argv) > 1 else "source"

@@ -72,5 +72,5 @@
   timeout_sec: 420
   visual_expectations:
     - "'Take a photo' lists three tips without clipping"
-    - "Back returns step by step and the shutter screen pill reads Solo"
+    - "Back returns step by step and the shutter screen pill reads Off"
   forbidden_visuals: *forbidden
